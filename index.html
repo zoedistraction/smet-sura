@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="th" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#06060a" />
+    <meta name="description" content="ลบพื้นหลังภาพด้วย AI แปลงไฟล์กว่า 20 รูปแบบ บีบอัดไฟล์ และสร้างคิวอาร์โค้ด ประมวลผลภายในอุปกรณ์ของผู้ใช้ ไม่มีการอัปโหลดไฟล์" />
+    <title>SMET-SURA · เครื่องมือจัดการไฟล์และรูปภาพออนไลน์</title>
+    <link rel="canonical" href="https://smet-sura.online/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SMET-SURA" />
+    <meta property="og:locale" content="th_TH" />
+    <meta property="og:url" content="https://smet-sura.online/" />
+    <meta property="og:title" content="SMET-SURA · เครื่องมือจัดการไฟล์และรูปภาพออนไลน์" />
+    <meta property="og:description" content="ลบพื้นหลังภาพด้วย AI แปลงไฟล์กว่า 20 รูปแบบ บีบอัดไฟล์ และสร้างคิวอาร์โค้ด ประมวลผลภายในอุปกรณ์ของผู้ใช้ ไม่มีการอัปโหลดไฟล์" />
+    <meta property="og:image" content="https://smet-sura.online/og.png" />
+    <meta property="og:image:secure_url" content="https://smet-sura.online/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SMET-SURA เครื่องมือลบพื้นหลัง แปลงไฟล์ บีบอัดไฟล์ และคิวอาร์โค้ด" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SMET-SURA · เครื่องมือจัดการไฟล์และรูปภาพออนไลน์" />
+    <meta name="twitter:description" content="ลบพื้นหลังภาพด้วย AI แปลงไฟล์กว่า 20 รูปแบบ บีบอัดไฟล์ และสร้างคิวอาร์โค้ด ประมวลผลภายในอุปกรณ์ของผู้ใช้ ไม่มีการอัปโหลดไฟล์" />
+    <meta name="twitter:image" content="https://smet-sura.online/og.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@500;600;700;800;900&family=Orbitron:wght@800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      try {
+        const t = localStorage.getItem("smet-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+      // always start at the top: don't let the browser restore the old scroll position on refresh
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      window.scrollTo(0, 0);
+      window.addEventListener("pagehide", () => window.scrollTo(0, 0));
+    </script>
+  </head>
+  <body>
+    <!-- ============ LOADER ============ -->
+    <div class="loader" id="loader" aria-hidden="true">
+      <div class="loader__inner">
+        <svg class="loader__atom" id="loader-atom" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="32" rx="29.5" ry="11" />
+          <ellipse cx="32" cy="32" rx="29.5" ry="11" transform="rotate(60 32 32)" />
+          <ellipse cx="32" cy="32" rx="29.5" ry="11" transform="rotate(120 32 32)" />
+          <circle cx="32" cy="32" r="7.5" />
+        </svg>
+        <div class="loader__word" id="loader-word">SMET<i>-</i>SURA</div>
+      </div>
+    </div>
+
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"><div class="cursor__dot"></div><div class="cursor__ring"><span class="cursor__label"></span></div></div>
+
+    <!-- ============ NAV ============ -->
+    <header class="nav" id="nav">
+      <a href="#top" class="nav__logo" aria-label="SMET-SURA" data-magnetic>
+        <span class="nav__logo-mark">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="29.5" ry="11" /><ellipse cx="32" cy="32" rx="29.5" ry="11" transform="rotate(60 32 32)" /><ellipse cx="32" cy="32" rx="29.5" ry="11" transform="rotate(120 32 32)" /><circle cx="32" cy="32" r="7.5" /></svg>
+        </span>
+        <span class="nav__logo-text" aria-hidden="true">SMET<i>-</i>SURA</span>
+      </a>
+      <nav class="nav__links" aria-label="เมนูหลัก">
+        <a href="#team" data-nav>ผู้พัฒนา</a>
+        <a href="#remove" data-nav>ลบพื้นหลัง</a>
+        <a href="#convert" data-nav>แปลงไฟล์</a>
+        <a href="#compress" data-nav>บีบอัดไฟล์</a>
+        <a href="#qr" data-nav>คิวอาร์โค้ด</a>
+        <a href="#ocr" data-nav>อ่านข้อความ</a>
+        <a href="#palette" data-nav>ดูดสี</a>
+        <a href="#upscale" data-nav>ขยายภาพ</a>
+        <a href="#watermark" data-nav>ลายน้ำ</a>
+      </nav>
+      <div class="nav__actions">
+        <button class="icon-btn" id="open-game" title="Game Center" aria-label="เปิด Game Center" data-magnetic>
+          <svg viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01" /><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59l-.9 7.56A2.5 2.5 0 0 0 4.3 19c.8 0 1.53-.4 1.97-1.07L8 15.5h8l1.73 2.43c.44.67 1.18 1.07 1.97 1.07a2.5 2.5 0 0 0 2.5-2.85l-.9-7.56A4 4 0 0 0 17.32 5z" /></svg>
+        </button>
+        <button class="icon-btn theme-btn" id="theme-toggle" title="สลับธีม" aria-label="สลับธีมมืด/สว่าง" data-magnetic>
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ============ HERO ============ -->
+      <section class="hero" id="hero">
+        <canvas class="hero__canvas" id="hero-canvas"></canvas>
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="hero__content">
+          <h1 class="hero__title" aria-label="SMET-SURA">
+            <span class="hero__line"><span class="hero__word" data-hero-word>SMET</span></span>
+            <span class="hero__line hero__line--2">
+              <span class="hero__word hero__word--outline" data-hero-word>SURA</span>
+            </span>
+          </h1>
+          <div class="hero__bottom">
+            <div class="hero__cta" data-hero-fade>
+              <a href="#remove" class="btn btn--primary" data-magnetic><span>เริ่มใช้งาน</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+              <a href="#convert" class="btn btn--ghost" data-magnetic><span>ดูเครื่องมือทั้งหมด</span></a>
+            </div>
+          </div>
+        </div>
+        <div class="hero__scroll" data-hero-fade><span>SCROLL</span><i></i></div>
+      </section>
+
+      <!-- ============ STATEMENT ============ -->
+      <section class="statement" id="about" aria-label="เกี่ยวกับโครงการ">
+        <div class="statement__card">
+          <div class="statement__head">
+            <p class="statement__label">เกี่ยวกับโครงการ</p>
+            <h2 class="statement__title">สี่ศาสตร์<br /><span>หนึ่งแพลตฟอร์ม</span></h2>
+            <p class="statement__lead">SMET-SURA นำหลักการของ Science, Mathematics, Engineering และ Technology มาพัฒนาเป็นเครื่องมือจัดการภาพที่ประมวลผลภายในอุปกรณ์ของผู้ใช้ทั้งหมด</p>
+          </div>
+          <div class="pillars">
+            <article class="pillar" style="--i: 0">
+              <span class="pillar__letter" aria-hidden="true">S</span>
+              <span class="pillar__tag">Science</span>
+              <h3 class="pillar__title">ปัญญาประดิษฐ์</h3>
+              <p class="pillar__text">โมเดลวิเคราะห์ภาพแยกวัตถุออกจากพื้นหลังโดยอัตโนมัติ</p>
+            </article>
+            <article class="pillar" style="--i: 1">
+              <span class="pillar__letter" aria-hidden="true">M</span>
+              <span class="pillar__tag">Mathematics</span>
+              <h3 class="pillar__title">การคำนวณพิกเซล</h3>
+              <p class="pillar__text">ประมวลผลค่าสีและความโปร่งใสระดับพิกเซลเพื่อขอบภาพที่แม่นยำ</p>
+            </article>
+            <article class="pillar" style="--i: 2">
+              <span class="pillar__letter" aria-hidden="true">E</span>
+              <span class="pillar__tag">Engineering</span>
+              <h3 class="pillar__title">ระบบไร้เซิร์ฟเวอร์</h3>
+              <p class="pillar__text">ออกแบบให้ทำงานภายในเบราว์เซอร์ ไฟล์ไม่ถูกส่งออกจากเครื่อง</p>
+            </article>
+            <article class="pillar" style="--i: 3">
+              <span class="pillar__letter" aria-hidden="true">T</span>
+              <span class="pillar__tag">Technology</span>
+              <h3 class="pillar__title">WebGL &amp; WebAssembly</h3>
+              <p class="pillar__text">ใช้พลังการ์ดจอและโค้ดระดับต่ำเพื่อความรวดเร็วสูงสุด</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 01 TEAM ============ -->
+      <section class="section section--team" id="team">
+        <div class="section__head">
+          <span class="section__num" data-reveal>01</span>
+          <h2 class="section__title" data-split>คณะผู้จัดทำ<em>Development Team</em></h2>
+          <p class="section__desc" data-reveal>สมาชิกผู้ร่วมพัฒนาเว็บไซต์ SMET-SURA</p>
+        </div>
+        <div class="team" id="team-track-wrap">
+          <div class="team__track" id="team-track"></div>
+        </div>
+      </section>
+      <!-- ============ 02 REMOVE BG ============ -->
+      <section class="section" id="remove">
+        <div class="section__head">
+          <span class="section__num" data-reveal>02</span>
+          <h2 class="section__title" data-split>ลบพื้นหลังภาพ<em>Background Removal</em></h2>
+          <p class="section__desc" data-reveal>ระบบปัญญาประดิษฐ์แยกวัตถุออกจากพื้นหลังโดยอัตโนมัติ พร้อมตัวเลือกเปลี่ยนพื้นหลังเป็นสีพื้น ภาพเบลอ หรือภาพที่กำหนดเอง และสร้างเป็นสติกเกอร์ได้</p>
+        </div>
+
+        <div class="studio" data-reveal>
+          <div class="studio__stage" id="rb-stage">
+            <!-- empty -->
+            <label class="drop" id="rb-drop" data-cursor="วางไฟล์">
+              <input type="file" accept="image/*" id="rb-input" hidden />
+              <span class="drop__ring"></span>
+              <span class="drop__icon">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+              </span>
+              <span class="drop__title">ลากไฟล์ภาพมาวางที่นี่</span>
+              <span class="drop__sub">หรือคลิกเพื่อเลือกไฟล์ · รองรับการวางด้วย <kbd>Ctrl</kbd> + <kbd>V</kbd></span>
+              <span class="drop__formats">JPG · PNG · WEBP</span>
+            </label>
+            <!-- processing / result -->
+            <div class="compare" id="rb-compare" hidden>
+              <div class="compare__frame" id="rb-frame">
+                <canvas id="rb-canvas"></canvas>
+                <img id="rb-original" alt="ภาพต้นฉบับ" />
+                <div class="compare__scan" id="rb-scan"><i></i></div>
+                <div class="compare__handle" id="rb-handle" data-cursor="เลื่อน"><span><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg></span></div>
+                <span class="compare__tag compare__tag--l">ก่อน</span>
+                <span class="compare__tag compare__tag--r">หลัง</span>
+                <div class="brush-ring" id="rb-brush-ring" hidden></div>
+              </div>
+            </div>
+            <div class="studio__status" id="rb-status" hidden>
+              <div class="status__ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" /><circle class="status__arc" id="rb-arc" cx="22" cy="22" r="19" /></svg><b id="rb-pct">0%</b></div>
+              <div>
+                <strong id="rb-status-text">กำลังเตรียมระบบ AI</strong>
+                <small>ดาวน์โหลดโมเดลครั้งแรกครั้งเดียว ครั้งต่อไปโหลดจากเครื่องทันที</small>
+              </div>
+            </div>
+          </div>
+
+          <aside class="studio__panel" id="rb-panel">
+            <div class="panel__group is-free">
+              <h3 class="panel__label">โมเดล AI</h3>
+              <div class="chips" id="rb-models">
+                <button class="chip is-active" data-model="modnet">ภาพบุคคล · MODNet</button>
+                <button class="chip" data-model="isnet">วัตถุทั่วไป · ISNet</button>
+              </div>
+              <p class="panel__hint">ภาพคนและเส้นผมเลือก MODNet · สิ่งของ สัตว์ อาหาร เลือก ISNet</p>
+              <div class="panel__row">
+                <h3 class="panel__label">ลบจุดรบกวนอัตโนมัติ</h3>
+                <label class="switch"><input type="checkbox" id="rb-refine" checked /><span></span></label>
+              </div>
+              <div class="panel__row">
+                <h3 class="panel__label">แก้สีพื้นหลังที่ติดขอบ</h3>
+                <label class="switch"><input type="checkbox" id="rb-defringe" checked /><span></span></label>
+              </div>
+            </div>
+
+            <div class="panel__group">
+              <h3 class="panel__label">แก้ไขด้วยแปรง</h3>
+              <div class="chips" id="rb-brush-modes">
+                <button class="chip is-active" data-brush="off">ปิด</button>
+                <button class="chip" data-brush="erase">ลบเพิ่ม</button>
+                <button class="chip" data-brush="restore">คืนพื้นที่</button>
+              </div>
+              <div class="range" id="rb-brush-wrap" hidden>
+                <span>ขนาดแปรง</span><input type="range" id="rb-brush-size" min="5" max="120" value="35" /><output id="rb-brush-out">35</output>
+              </div>
+              <div class="brush-acts" id="rb-brush-acts" hidden>
+                <button class="btn btn--tiny" id="rb-undo" disabled>ย้อนกลับ</button>
+                <button class="btn btn--tiny" id="rb-brush-reset">คืนค่าผลลัพธ์ AI</button>
+              </div>
+            </div>
+
+            <div class="panel__group">
+              <h3 class="panel__label">พื้นหลังใหม่</h3>
+              <div class="chips" id="rb-bg-modes">
+                <button class="chip is-active" data-bg="none">โปร่งใส</button>
+                <button class="chip" data-bg="color">สีพื้น</button>
+                <button class="chip" data-bg="blur">ภาพเบลอ</button>
+                <button class="chip" data-bg="image">ภาพกำหนดเอง</button>
+              </div>
+              <div class="swatches" id="rb-swatches" hidden>
+                <button style="--c:#2e8bff" data-color="#2e8bff"></button>
+                <button style="--c:#8a5cff" data-color="#8a5cff"></button>
+                <button style="--c:#2ee6ff" data-color="#2ee6ff"></button>
+                <button style="--c:#ff3d7f" data-color="#ff3d7f"></button>
+                <button style="--c:#ffffff" data-color="#ffffff"></button>
+                <button style="--c:#0b0b10" data-color="#0b0b10"></button>
+                <button style="--c:#1e4bd8" data-color="#1e4bd8" title="สีฟ้าสำหรับรูปติดบัตร"></button>
+                <label class="swatch-pick" title="กำหนดสีเอง"><input type="color" id="rb-color" value="#ff9d2e" /></label>
+              </div>
+              <div class="range" id="rb-blur-wrap" hidden>
+                <span>ระดับความเบลอ</span><input type="range" id="rb-blur" min="2" max="40" value="14" /><output id="rb-blur-out">14</output>
+              </div>
+              <label class="btn btn--tiny btn--block" id="rb-bgimg-btn" hidden>
+                <input type="file" accept="image/*" id="rb-bgimg" hidden />เลือกภาพพื้นหลัง
+              </label>
+            </div>
+
+            <div class="panel__group">
+              <div class="panel__row">
+                <h3 class="panel__label">โหมดสติกเกอร์</h3>
+                <label class="switch"><input type="checkbox" id="rb-sticker" /><span></span></label>
+              </div>
+              <div class="range" id="rb-stroke-wrap" hidden>
+                <span>ความหนาขอบ</span><input type="range" id="rb-stroke" min="4" max="60" value="22" /><output id="rb-stroke-out">22</output>
+              </div>
+              <div class="panel__row">
+                <h3 class="panel__label">เงาตกกระทบ</h3>
+                <label class="switch"><input type="checkbox" id="rb-shadow" /><span></span></label>
+              </div>
+            </div>
+
+            <div class="panel__actions">
+              <button class="btn btn--primary btn--block" id="rb-download" disabled data-magnetic><span>ดาวน์โหลด PNG</span><svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16" /></svg></button>
+              <button class="btn btn--ghost btn--block" id="rb-reset" disabled>เลือกภาพใหม่</button>
+            </div>
+            <p class="panel__note">ภาพทั้งหมดประมวลผลภายในอุปกรณ์ของผู้ใช้ ไม่มีการอัปโหลดไปยังเซิร์ฟเวอร์</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ 03 CONVERT ============ -->
+      <section class="section" id="convert">
+        <div class="section__head">
+          <span class="section__num" data-reveal>03</span>
+          <h2 class="section__title" data-split>แปลงไฟล์<em>File Conversion</em></h2>
+          <p class="section__desc" data-reveal>แปลงไฟล์ได้กว่า 20 รูปแบบ ทั้งรูปภาพ เอกสาร วิดีโอ เสียง และไฟล์ข้อมูล เลือกต้นทางและปลายทางได้เอง ไฟล์ทั้งหมดประมวลผลภายในอุปกรณ์ของผู้ใช้</p>
+        </div>
+
+        <div class="lab" data-reveal>
+          <div class="cvx">
+            <div class="cvx__row"><span class="cvx__label">จากไฟล์</span><div class="cvx__chips" id="cv-from"></div></div>
+            <div class="cvx__row"><span class="cvx__label">เป็นไฟล์</span><div class="cvx__chips" id="cv-to"></div></div>
+          </div>
+
+          <div class="lab__grid">
+            <label class="drop drop--compact" id="cv-drop" data-cursor="วางไฟล์">
+              <input type="file" id="cv-input" hidden multiple />
+              <span class="drop__ring"></span>
+              <span class="drop__icon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3" /></svg></span>
+              <span class="drop__title" id="cv-drop-title">ลากไฟล์มาวางที่นี่</span>
+              <span class="drop__sub" id="cv-drop-sub">หรือคลิกเพื่อเลือกไฟล์ · รองรับหลายไฟล์</span>
+            </label>
+
+            <div class="lab__opts">
+              <div class="cvx__route" id="cv-route"></div>
+              <div class="panel__group" id="cv-scale-group" hidden>
+                <h3 class="panel__label">ความละเอียด</h3>
+                <div class="chips" id="cv-scales">
+                  <button class="chip" data-scale="1">มาตรฐาน (1×)</button>
+                  <button class="chip is-active" data-scale="2">สูง (2×)</button>
+                  <button class="chip" data-scale="3">สูงมาก (3×)</button>
+                </div>
+              </div>
+              <div class="panel__group" id="cv-page-group" hidden>
+                <h3 class="panel__label">ขนาดหน้า</h3>
+                <div class="chips" id="cv-pages">
+                  <button class="chip is-active" data-page="fit">ตามขนาดภาพ</button>
+                  <button class="chip" data-page="a4">A4 แนวตั้ง</button>
+                  <button class="chip" data-page="a4l">A4 แนวนอน</button>
+                </div>
+              </div>
+              <div class="panel__group" id="cv-ico-group" hidden>
+                <h3 class="panel__label">ขนาดไอคอน</h3>
+                <div class="chips" id="cv-ico">
+                  <button class="chip is-active" data-ico="all">ทุกขนาด (16–256)</button>
+                  <button class="chip" data-ico="256">256</button>
+                  <button class="chip" data-ico="128">128</button>
+                  <button class="chip" data-ico="64">64</button>
+                  <button class="chip" data-ico="32">32</button>
+                </div>
+              </div>
+              <div class="panel__group" id="cv-res-group" hidden>
+                <h3 class="panel__label">ความละเอียดวิดีโอ</h3>
+                <div class="chips" id="cv-res">
+                  <button class="chip is-active" data-res="keep">ตามต้นฉบับ</button>
+                  <button class="chip" data-res="1080">1080p</button>
+                  <button class="chip" data-res="720">720p</button>
+                </div>
+              </div>
+              <div class="panel__group" id="cv-abr-group" hidden>
+                <h3 class="panel__label">คุณภาพเสียง</h3>
+                <div class="chips" id="cv-abr">
+                  <button class="chip" data-abr="128000">128 kbps</button>
+                  <button class="chip is-active" data-abr="192000">192 kbps</button>
+                  <button class="chip" data-abr="320000">320 kbps</button>
+                </div>
+              </div>
+              <div class="range" id="cv-quality-wrap" hidden>
+                <span>คุณภาพไฟล์</span><input type="range" id="cv-quality" min="40" max="100" value="92" /><output id="cv-quality-out">92</output>
+              </div>
+              <p class="panel__hint" id="cv-hint" hidden></p>
+              <button class="btn btn--primary btn--block" id="cv-run" disabled data-magnetic><span>แปลงไฟล์</span><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" /></svg></button>
+            </div>
+          </div>
+
+          <ul class="filelist" id="cv-files"></ul>
+
+          <div class="results" id="cv-results" hidden>
+            <div class="results__head">
+              <strong id="cv-results-title">ผลลัพธ์</strong>
+              <button class="btn btn--tiny" id="cv-zip">ดาวน์โหลดทั้งหมด (ZIP)</button>
+            </div>
+            <div class="results__grid" id="cv-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 COMPRESS ============ -->
+      <section class="section" id="compress">
+        <div class="section__head">
+          <span class="section__num" data-reveal>04</span>
+          <h2 class="section__title" data-split>บีบอัดไฟล์<em>File Compression</em></h2>
+          <p class="section__desc" data-reveal>ลดขนาดไฟล์ภาพ PDF และวิดีโอ สำหรับการส่งงานหรืออัปโหลด เลือกระดับการบีบอัดได้ และแสดงขนาดที่ลดลงของแต่ละไฟล์</p>
+        </div>
+
+        <div class="lab" data-reveal>
+          <div class="lab__grid">
+            <label class="drop drop--compact" id="cp-drop" data-cursor="วางไฟล์">
+              <input type="file" id="cp-input" hidden multiple accept="image/*,video/*,application/pdf,.pdf,.mp4,.mov,.webm" />
+              <span class="drop__ring"></span>
+              <span class="drop__icon"><svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" /></svg></span>
+              <span class="drop__title">ลากไฟล์ภาพ PDF หรือวิดีโอมาวางที่นี่</span>
+              <span class="drop__sub">หรือคลิกเพื่อเลือกไฟล์ · JPG · PNG · WEBP · PDF · MP4 · MOV · WEBM</span>
+            </label>
+
+            <div class="lab__opts">
+              <div class="panel__group">
+                <h3 class="panel__label">ระดับการบีบอัด</h3>
+                <div class="chips" id="cp-levels">
+                  <button class="chip" data-level="low">น้อย · คมชัดสูง</button>
+                  <button class="chip is-active" data-level="mid">กลาง</button>
+                  <button class="chip" data-level="high">มาก · ไฟล์เล็กสุด</button>
+                </div>
+                <p class="panel__hint">PDF ที่บีบอัดจะถูกแปลงเป็นภาพทีละหน้า ข้อความในไฟล์จะไม่สามารถเลือกหรือคัดลอกได้</p>
+                <p class="panel__hint">วิดีโอจะถูกบันทึกเป็น MP4 (ระดับกลาง 720p · ระดับมาก 480p) แนะนำให้ใช้ Google Chrome หรือ Microsoft Edge</p>
+              </div>
+              <button class="btn btn--primary btn--block" id="cp-run" disabled data-magnetic><span>บีบอัดไฟล์</span><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" /></svg></button>
+            </div>
+          </div>
+
+          <ul class="filelist" id="cp-files"></ul>
+
+          <div class="results" id="cp-results" hidden>
+            <div class="results__head">
+              <strong id="cp-results-title">ผลลัพธ์</strong>
+              <button class="btn btn--tiny" id="cp-zip">ดาวน์โหลดทั้งหมด (ZIP)</button>
+            </div>
+            <div class="results__grid" id="cp-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 QR ============ -->
+      <section class="section" id="qr">
+        <div class="section__head">
+          <span class="section__num" data-reveal>05</span>
+          <h2 class="section__title" data-split>สร้างและสแกน QR Code<em>QR Code Generator &amp; Scanner</em></h2>
+          <p class="section__desc" data-reveal>สร้าง QR Code จากลิงก์ ข้อความ หรือข้อมูล WiFi กำหนดรูปแบบจุด สี และโลโก้ได้ รองรับการดาวน์โหลดเป็นไฟล์ PNG และ SVG รวมถึงสแกน QR Code จากรูปภาพหรือกล้องเพื่ออ่านข้อมูลภายใน</p>
+        </div>
+
+        <div class="qr-mode" data-reveal>
+          <div class="seg" id="qr-mode">
+            <span class="seg__pill"></span>
+            <button class="is-active" data-mode="make">สร้าง QR Code</button>
+            <button data-mode="scan">สแกน QR Code</button>
+          </div>
+        </div>
+
+        <div class="qr" id="qr-make" data-reveal>
+          <div class="qr__form">
+            <div class="seg seg--small" id="qr-types">
+              <span class="seg__pill"></span>
+              <button class="is-active" data-type="text">ลิงก์ / ข้อความ</button>
+              <button data-type="wifi">WiFi</button>
+            </div>
+            <div id="qr-text-fields">
+              <label class="field"><span>ลิงก์หรือข้อความ</span><input type="text" id="qr-text" value="https://smet-sura.online/" /></label>
+            </div>
+            <div id="qr-wifi-fields" hidden>
+              <label class="field"><span>ชื่อ WiFi (SSID)</span><input type="text" id="qr-ssid" placeholder="SMET_Lab" /></label>
+              <label class="field"><span>รหัสผ่าน</span><input type="text" id="qr-pass" placeholder="••••••••" /></label>
+            </div>
+
+            <div class="panel__group">
+              <h3 class="panel__label">ชุดสีสำเร็จรูป</h3>
+              <div class="presets" id="qr-presets">
+                <button data-preset="acid" style="--a:#2e8bff;--b:#2ee6ff;--pb:#0b0b10">Sky</button>
+                <button data-preset="neon" style="--a:#8a5cff;--b:#ff3d7f;--pb:#0b0b10">Neon</button>
+                <button data-preset="ocean" style="--a:#1e4bd8;--b:#2ee6ff;--pb:#ffffff">Ocean</button>
+                <button data-preset="classic" style="--a:#111111;--b:#111111;--pb:#ffffff">Classic</button>
+              </div>
+            </div>
+            <div class="panel__group">
+              <h3 class="panel__label">รูปแบบจุด</h3>
+              <div class="chips" id="qr-dots">
+                <button class="chip is-active" data-dot="square">สี่เหลี่ยม</button>
+                <button class="chip" data-dot="rounded">มุมมน</button>
+                <button class="chip" data-dot="dots">วงกลม</button>
+                <button class="chip" data-dot="classy-rounded">ประณีต</button>
+                <button class="chip" data-dot="extra-rounded">โค้งมน</button>
+              </div>
+            </div>
+            <div class="qr__colors">
+              <label class="color-field"><input type="color" id="qr-c1" value="#2e8bff" /><span>สีหลัก</span></label>
+              <label class="color-field"><input type="color" id="qr-c2" value="#2ee6ff" /><span>สีไล่ระดับ</span></label>
+              <label class="color-field"><input type="color" id="qr-bg" value="#0b0b10" /><span>พื้นหลัง</span></label>
+            </div>
+            <div class="panel__group panel__row">
+              <label class="btn btn--tiny"><input type="file" accept="image/*" id="qr-logo" hidden />เพิ่มโลโก้</label>
+              <button class="btn btn--tiny" id="qr-logo-clear" hidden>ลบโลโก้</button>
+            </div>
+          </div>
+
+          <div class="qr__preview">
+            <div class="qr__card" data-tilt>
+              <div class="qr__card-glare"></div>
+              <div id="qr-canvas" class="qr__canvas"></div>
+              <div class="qr__caption"><span>SMET-SURA · QR CODE</span><span id="qr-caption-type">LINK</span></div>
+            </div>
+            <div class="qr__dl">
+              <button class="btn btn--primary" id="qr-png" data-magnetic><span>PNG</span></button>
+              <button class="btn btn--ghost" id="qr-svg" data-magnetic><span>SVG</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab qrscan" id="qr-scan" hidden>
+          <div class="lab__grid">
+            <label class="drop drop--compact" id="qrs-drop" data-cursor="วางรูปภาพ">
+              <input type="file" id="qrs-input" hidden accept="image/*" />
+              <span class="drop__ring"></span>
+              <span class="drop__icon"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" /></svg></span>
+              <span class="drop__title" id="qrs-title">ลากรูปภาพที่มี QR Code มาวางที่นี่</span>
+              <span class="drop__sub" id="qrs-sub">หรือคลิกเพื่อเลือกไฟล์ หรือกด Ctrl+V เพื่อวางภาพหน้าจอ</span>
+            </label>
+
+            <div class="lab__opts">
+              <div class="panel__group">
+                <h3 class="panel__label">สแกนด้วยกล้อง</h3>
+                <p class="panel__hint">หันกล้องไปที่ QR Code ระบบจะอ่านข้อมูลให้อัตโนมัติ ภาพจากกล้องจะไม่ถูกบันทึกหรือส่งออกไปที่ใด</p>
+              </div>
+              <button class="btn btn--primary btn--block" id="qrs-cam" data-magnetic><span>เปิดกล้อง</span><svg viewBox="0 0 24 24"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.3l1.5-2h7.4l1.5 2h2.3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" /><circle cx="12" cy="13" r="3.5" /></svg></button>
+            </div>
+          </div>
+
+          <div class="qrscan__cam" id="qrs-cam-box" hidden>
+            <video id="qrs-video" playsinline muted></video>
+            <span class="qrscan__frame"><i></i></span>
+            <button class="btn btn--tiny qrscan__stop" id="qrs-stop">ปิดกล้อง</button>
+          </div>
+
+          <div class="qrscan__out" id="qrs-out" hidden>
+            <img id="qrs-preview" alt="" />
+            <div class="qrscan__res">
+              <div class="results__head">
+                <strong id="qrs-kind">ข้อมูลใน QR Code</strong>
+                <span class="ocr-out__acts">
+                  <button class="btn btn--tiny" id="qrs-copy">คัดลอก</button>
+                  <a class="btn btn--tiny btn--primary" id="qrs-open" target="_blank" rel="noopener noreferrer" hidden>เปิดลิงก์</a>
+                </span>
+              </div>
+              <dl class="qrscan__wifi" id="qrs-wifi" hidden></dl>
+              <p class="qrscan__text" id="qrs-text"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 OCR ============ -->
+      <section class="section" id="ocr">
+        <div class="section__head">
+          <span class="section__num" data-reveal>06</span>
+          <h2 class="section__title" data-split>อ่านข้อความจากภาพ<em>Text Recognition</em></h2>
+          <p class="section__desc" data-reveal>ดึงตัวอักษรภาษาไทยและภาษาอังกฤษจากรูปภาพ เช่น ภาพถ่ายเอกสาร สไลด์ หรือภาพหน้าจอ เพื่อนำไปคัดลอกและแก้ไขต่อได้</p>
+        </div>
+
+        <div class="lab" data-reveal>
+          <div class="lab__grid">
+            <label class="drop drop--compact" id="ocr-drop" data-cursor="วางรูปภาพ">
+              <input type="file" id="ocr-input" hidden accept="image/*" />
+              <span class="drop__ring"></span>
+              <span class="drop__icon"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9h8M8 12h8M8 15h5" /></svg></span>
+              <span class="drop__title" id="ocr-drop-title">ลากรูปภาพที่มีข้อความมาวางที่นี่</span>
+              <span class="drop__sub" id="ocr-drop-sub">หรือคลิกเพื่อเลือกไฟล์ หรือกด Ctrl+V เพื่อวางภาพ</span>
+            </label>
+
+            <div class="lab__opts">
+              <div class="panel__group">
+                <h3 class="panel__label">ภาษาในภาพ</h3>
+                <div class="chips" id="ocr-langs">
+                  <button class="chip is-active" data-lang="tha+eng">ไทย + อังกฤษ</button>
+                  <button class="chip" data-lang="tha">ไทย</button>
+                  <button class="chip" data-lang="eng">อังกฤษ</button>
+                </div>
+                <p class="panel__hint">สามารถกด Ctrl+V เพื่อวางภาพหน้าจอได้ทันที ระบบจะปรับความคมชัดของภาพให้อัตโนมัติ ภาพที่ตรงและครอปเฉพาะส่วนข้อความจะได้ผลแม่นยำที่สุด</p>
+              </div>
+              <button class="btn btn--primary btn--block" id="ocr-run" disabled data-magnetic><span>อ่านข้อความ</span><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" /></svg></button>
+            </div>
+          </div>
+
+          <div class="ocr-out" id="ocr-out" hidden>
+            <img id="ocr-preview" alt="" />
+            <div class="ocr-out__text">
+              <div class="results__head">
+                <strong id="ocr-meta">ข้อความที่อ่านได้</strong>
+                <span class="ocr-out__acts">
+                  <button class="btn btn--tiny" id="ocr-copy">คัดลอก</button>
+                  <button class="btn btn--tiny" id="ocr-dl">ดาวน์โหลด .txt</button>
+                </span>
+              </div>
+              <textarea id="ocr-text" spellcheck="false"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 07 PALETTE ============ -->
+      <section class="section" id="palette">
+        <div class="section__head">
+          <span class="section__num" data-reveal>07</span>
+          <h2 class="section__title" data-split>ดูดสีจากภาพ<em>Color Palette</em></h2>
+          <p class="section__desc" data-reveal>สกัดชุดสีหลักจากรูปภาพพร้อมรหัสสี HEX และ RGB หรือคลิกบนภาพเพื่อเลือกสีที่ต้องการทีละจุด เหมาะสำหรับงานออกแบบและงานนำเสนอ</p>
+        </div>
+
+        <div class="lab" data-reveal>
+          <div class="pal">
+            <label class="drop drop--compact pal__drop" id="pal-drop" data-cursor="วางรูปภาพ">
+              <input type="file" id="pal-input" hidden accept="image/*" />
+              <span class="drop__ring"></span>
+              <span class="drop__icon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7" r="1" /><circle cx="15" cy="7" r="1" /></svg></span>
+              <span class="drop__title">ลากรูปภาพมาวางที่นี่</span>
+              <span class="drop__sub">หรือคลิกเพื่อเลือกไฟล์ หรือกด Ctrl+V เพื่อวางภาพ</span>
+            </label>
+            <div class="pal__stage" id="pal-stage" hidden>
+              <canvas id="pal-canvas" data-cursor="เลือกสี"></canvas>
+              <div class="pal__loupe" id="pal-loupe"></div>
+            </div>
+            <div class="pal__side">
+              <div class="results__head">
+                <strong>ชุดสีหลัก</strong>
+                <span class="ocr-out__acts">
+                  <button class="btn btn--tiny" id="pal-copy" disabled>คัดลอกทั้งหมด</button>
+                  <button class="btn btn--tiny" id="pal-new" hidden>เปลี่ยนภาพ</button>
+                </span>
+              </div>
+              <div class="pal__chips" id="pal-count">
+                <button class="chip" data-n="5">5 สี</button>
+                <button class="chip is-active" data-n="8">8 สี</button>
+                <button class="chip" data-n="12">12 สี</button>
+              </div>
+              <div class="pal__list" id="pal-list"><p class="panel__hint">ยังไม่มีภาพ</p></div>
+              <div class="pal__picked" id="pal-picked" hidden>
+                <span class="pal__sw" id="pal-picked-sw"></span>
+                <span><strong id="pal-picked-hex"></strong><small id="pal-picked-rgb"></small></span>
+                <button class="btn btn--tiny" id="pal-picked-copy">คัดลอก</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 08 UPSCALE ============ -->
+      <section class="section" id="upscale">
+        <div class="section__head">
+          <span class="section__num" data-reveal>08</span>
+          <h2 class="section__title" data-split>ขยายภาพด้วย AI<em>AI Image Upscale</em></h2>
+          <p class="section__desc" data-reveal>เพิ่มความละเอียดของภาพ 2 หรือ 4 เท่าด้วยโมเดล Real-ESRGAN ช่วยให้ภาพขนาดเล็กหรือภาพที่แตกมีความคมชัดขึ้น โดยประมวลผลภายในอุปกรณ์ของผู้ใช้</p>
+        </div>
+
+        <div class="lab" data-reveal>
+          <div class="lab__grid">
+            <label class="drop drop--compact" id="up-drop" data-cursor="วางรูปภาพ">
+              <input type="file" id="up-input" hidden accept="image/*" />
+              <span class="drop__ring"></span>
+              <span class="drop__icon"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg></span>
+              <span class="drop__title" id="up-title">ลากรูปภาพที่ต้องการขยายมาวางที่นี่</span>
+              <span class="drop__sub" id="up-sub">หรือคลิกเพื่อเลือกไฟล์ หรือกด Ctrl+V เพื่อวางภาพ</span>
+            </label>
+
+            <div class="lab__opts">
+              <div class="panel__group">
+                <h3 class="panel__label">ประเภทภาพ</h3>
+                <div class="chips" id="up-models">
+                  <button class="chip is-active" data-model="photo">ภาพถ่ายทั่วไป</button>
+                  <button class="chip" data-model="anime">การ์ตูน / ภาพวาด</button>
+                </div>
+              </div>
+              <div class="panel__group">
+                <h3 class="panel__label">ขยาย</h3>
+                <div class="chips" id="up-scales">
+                  <button class="chip" data-scale="2">2 เท่า</button>
+                  <button class="chip is-active" data-scale="4">4 เท่า</button>
+                </div>
+                <p class="panel__hint" id="up-hint">เหมาะกับภาพขนาดเล็กหรือภาพที่ไม่คมชัด ภาพขนาดใหญ่จะถูกย่อลงก่อนขยายเพื่อให้ประมวลผลได้ทันเวลา</p>
+              </div>
+              <button class="btn btn--primary btn--block" id="up-run" disabled data-magnetic><span>ขยายภาพ</span><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" /></svg></button>
+            </div>
+          </div>
+
+          <div class="up-out" id="up-out" hidden>
+            <div class="up-view" id="up-view">
+              <div class="up-zoom" id="up-zoom">
+                <canvas id="up-after"></canvas>
+                <img id="up-before" alt="ภาพก่อนขยาย" />
+              </div>
+              <div class="compare__handle" id="up-handle" data-cursor="เลื่อน"><span><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg></span></div>
+              <span class="compare__tag compare__tag--l">ก่อน</span>
+              <span class="compare__tag compare__tag--r">หลัง</span>
+            </div>
+            <div class="up-bar">
+              <span class="up-bar__info" id="up-info"></span>
+              <div class="chips" id="up-zooms">
+                <button class="chip is-active" data-zoom="1">พอดีกรอบ</button>
+                <button class="chip" data-zoom="2">ซูม 2×</button>
+                <button class="chip" data-zoom="4">ซูม 4×</button>
+              </div>
+              <span class="ocr-out__acts">
+                <button class="btn btn--tiny btn--primary" id="up-png">ดาวน์โหลด PNG</button>
+                <button class="btn btn--tiny" id="up-jpg">JPG</button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 09 WATERMARK ============ -->
+      <section class="section" id="watermark">
+        <div class="section__head">
+          <span class="section__num" data-reveal>09</span>
+          <h2 class="section__title" data-split>ใส่ลายน้ำ<em>Watermark</em></h2>
+          <p class="section__desc" data-reveal>ใส่ข้อความหรือโลโก้ลงบนรูปภาพเพื่อแสดงความเป็นเจ้าของผลงาน ปรับตำแหน่ง ขนาด และความโปร่งใสได้ รองรับการใส่ลายน้ำหลายภาพพร้อมกัน</p>
+        </div>
+
+        <div class="lab" data-reveal>
+          <div class="wm">
+            <div class="wm__stage">
+              <label class="drop drop--compact" id="wm-drop" data-cursor="วางรูปภาพ">
+                <input type="file" id="wm-input" hidden accept="image/*" multiple />
+                <span class="drop__ring"></span>
+                <span class="drop__icon"><svg viewBox="0 0 24 24"><path d="M12 3.5c3 3.6 5.5 6.7 5.5 10a5.5 5.5 0 0 1-11 0c0-3.3 2.5-6.4 5.5-10z" /><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" /></svg></span>
+                <span class="drop__title">ลากรูปภาพมาวางที่นี่ (เลือกได้หลายภาพ)</span>
+                <span class="drop__sub">หรือคลิกเพื่อเลือกไฟล์ หรือกด Ctrl+V เพื่อวางภาพ</span>
+              </label>
+              <div class="wm__preview" id="wm-preview" hidden>
+                <canvas id="wm-canvas" data-cursor="ลากเพื่อย้าย"></canvas>
+              </div>
+              <div class="wm__thumbs" id="wm-thumbs" hidden></div>
+            </div>
+
+            <div class="lab__opts wm__opts">
+              <div class="seg seg--small" id="wm-kind">
+                <span class="seg__pill"></span>
+                <button class="is-active" data-kind="text">ข้อความ</button>
+                <button data-kind="logo">โลโก้</button>
+              </div>
+              <div id="wm-text-fields">
+                <label class="field"><span>ข้อความลายน้ำ</span><input type="text" id="wm-text" value="© SMET-SURA" /></label>
+                <div class="wm__row">
+                  <label class="color-field"><input type="color" id="wm-color" value="#ffffff" /><span>สีตัวอักษร</span></label>
+                  <label class="wm__check"><input type="checkbox" id="wm-shadow" checked /><span>เงาตัวอักษร</span></label>
+                </div>
+              </div>
+              <div id="wm-logo-fields" hidden>
+                <label class="btn btn--tiny btn--block"><input type="file" accept="image/*" id="wm-logo" hidden /><span id="wm-logo-label">เลือกไฟล์โลโก้ (แนะนำ PNG พื้นใส)</span></label>
+              </div>
+
+              <div class="panel__group">
+                <h3 class="panel__label">ตำแหน่ง</h3>
+                <div class="wm__pos" id="wm-pos">
+                  <button data-pos="tl" aria-label="บนซ้าย"></button><button data-pos="tc" aria-label="บนกลาง"></button><button data-pos="tr" aria-label="บนขวา"></button>
+                  <button data-pos="ml" aria-label="กลางซ้าย"></button><button data-pos="mc" aria-label="กึ่งกลาง"></button><button data-pos="mr" aria-label="กลางขวา"></button>
+                  <button data-pos="bl" aria-label="ล่างซ้าย"></button><button data-pos="bc" aria-label="ล่างกลาง"></button><button class="is-active" data-pos="br" aria-label="ล่างขวา"></button>
+                </div>
+                <label class="wm__check"><input type="checkbox" id="wm-tile" /><span>เรียงซ้ำทั่วทั้งภาพ</span></label>
+              </div>
+
+              <div class="panel__group wm__ranges">
+                <div class="range"><span>ขนาด</span><input type="range" id="wm-size" min="3" max="60" value="18" /><output id="wm-size-out">18</output></div>
+                <div class="range"><span>ความทึบ</span><input type="range" id="wm-opacity" min="5" max="100" value="70" /><output id="wm-opacity-out">70</output></div>
+                <div class="range"><span>หมุน</span><input type="range" id="wm-rotate" min="-90" max="90" value="0" /><output id="wm-rotate-out">0</output></div>
+              </div>
+              <p class="panel__hint">ลากลายน้ำบนภาพตัวอย่างเพื่อย้ายตำแหน่งได้ การตั้งค่าเดียวกันจะใช้กับทุกภาพ</p>
+              <button class="btn btn--primary btn--block" id="wm-dl" disabled data-magnetic><span>ดาวน์โหลด</span><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 10 HOW IT WORKS ============ -->
+      <section class="section section--slide" id="how">
+        <div class="section__head">
+          <span class="section__num" data-reveal>10</span>
+          <h2 class="section__title" data-split>เบื้องหลังการทำงาน<em>How It Works</em></h2>
+          <p class="section__desc" data-reveal>ทุกขั้นตอนเกิดขึ้นภายในเบราว์เซอร์ของผู้ใช้ เซิร์ฟเวอร์ทำหน้าที่ส่งหน้าเว็บเท่านั้น จึงรวดเร็วและปลอดภัยต่อข้อมูลส่วนบุคคล</p>
+        </div>
+        <ol class="flow">
+          <li class="flow__step" data-reveal>
+            <span class="flow__n">01</span>
+            <span class="flow__ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg></span>
+            <h3>ผู้ใช้เลือกไฟล์</h3>
+            <p>ลากวาง เลือกไฟล์ หรือกด Ctrl+V ไฟล์ถูกอ่านเข้าสู่หน่วยความจำของเบราว์เซอร์โดยตรง</p>
+          </li>
+          <li class="flow__step flow__step--core" data-reveal>
+            <span class="flow__n">02</span>
+            <span class="flow__ico"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4"><ellipse cx="32" cy="32" rx="29.5" ry="11" /><ellipse cx="32" cy="32" rx="29.5" ry="11" transform="rotate(60 32 32)" /><ellipse cx="32" cy="32" rx="29.5" ry="11" transform="rotate(120 32 32)" /></g><circle cx="32" cy="32" r="7.5" fill="currentColor" /></svg></span>
+            <h3>ประมวลผลในอุปกรณ์</h3>
+            <p>โมเดล AI และตัวเข้ารหัสไฟล์ทำงานบนเครื่องของผู้ใช้ผ่าน WebAssembly และ WebCodecs</p>
+          </li>
+          <li class="flow__step" data-reveal>
+            <span class="flow__n">03</span>
+            <span class="flow__ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg></span>
+            <h3>ดาวน์โหลดผลลัพธ์</h3>
+            <p>ได้ไฟล์ทันทีโดยไม่มีการส่งข้อมูลไปยังเซิร์ฟเวอร์ ปิดหน้าเว็บแล้วข้อมูลจะถูกลบทั้งหมด</p>
+          </li>
+        </ol>
+        <div class="stack" data-reveal>
+          <span class="stack__label">เทคโนโลยีที่ใช้</span>
+          <span class="chip">ONNX Runtime Web</span><span class="chip">WebAssembly</span><span class="chip">WebCodecs</span><span class="chip">Mediabunny</span><span class="chip">PDF.js</span><span class="chip">pdf-lib</span><span class="chip">Tesseract.js</span><span class="chip">Real-ESRGAN</span><span class="chip">jsQR</span><span class="chip">GSAP</span><span class="chip">Vite</span><span class="chip">Firebase Hosting</span>
+        </div>
+      </section>
+
+      <!-- ============ 11 SUMMARY ============ -->
+      <section class="section section--slide" id="summary">
+        <div class="section__head">
+          <span class="section__num" data-reveal>11</span>
+          <h2 class="section__title" data-split>สรุปผลงาน<em>Project Summary</em></h2>
+          <p class="section__desc" data-reveal>เว็บไซต์เดียวที่รวมเครื่องมือจัดการไฟล์และรูปภาพที่ใช้บ่อย โดยไม่ต้องติดตั้งโปรแกรมและไม่ต้องสมัครสมาชิก</p>
+        </div>
+        <div class="bento">
+          <div class="bento__tile bento__orbit" data-reveal>
+            <div class="orbit">
+              <svg class="orbit__atom" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="32" cy="32" rx="29.5" ry="11" /><ellipse cx="32" cy="32" rx="29.5" ry="11" transform="rotate(60 32 32)" /><ellipse cx="32" cy="32" rx="29.5" ry="11" transform="rotate(120 32 32)" /></g></svg>
+              <div class="orbit__core"><b data-count="8">0</b><span>เครื่องมือ<br />ในเว็บไซต์เดียว</span></div>
+            </div>
+          </div>
+
+          <div class="bento__tile bento__formats" data-reveal>
+            <div class="bento__head"><b data-count="25" data-suffix="+">0</b><span>รูปแบบไฟล์ที่รองรับ<small>แปลงข้ามกันได้ทั้งรูปภาพ เอกสาร วิดีโอ เสียง และข้อมูล</small></span></div>
+            <div class="marquee"><div class="marquee__track"><i>PNG</i><i>JPG</i><i>WEBP</i><i>AVIF</i><i>GIF</i><i>BMP</i><i>ICO</i><i>SVG</i><i>PDF</i><i>TXT</i><i>CSV</i><i>JSON</i><i>PNG</i><i>JPG</i><i>WEBP</i><i>AVIF</i><i>GIF</i><i>BMP</i><i>ICO</i><i>SVG</i><i>PDF</i><i>TXT</i><i>CSV</i><i>JSON</i></div></div>
+            <div class="marquee marquee--rev"><div class="marquee__track"><i>MP4</i><i>MOV</i><i>WEBM</i><i>MKV</i><i>MP3</i><i>WAV</i><i>M4A</i><i>OGG</i><i>FLAC</i><i>AAC</i><i>JPEG</i><i>PDF</i><i>MP4</i><i>MOV</i><i>WEBM</i><i>MKV</i><i>MP3</i><i>WAV</i><i>M4A</i><i>OGG</i><i>FLAC</i><i>AAC</i><i>JPEG</i><i>PDF</i></div></div>
+          </div>
+
+          <div class="bento__tile bento__privacy" data-reveal>
+            <div class="bento__head"><span class="shield">
+              <span class="shield__pulse"></span>
+              <svg class="shield__ico" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" /><rect x="9" y="11" width="6" height="5" rx="1.2" /><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11" /></svg>
+            </span><span>ไม่มีการอัปโหลดไฟล์<small>ไฟล์ทั้งหมดอยู่ในเครื่องของผู้ใช้ตลอดการใช้งาน</small></span></div>
+            <ul class="perks">
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span><strong>ปลอดภัย</strong>เอกสารและรูปส่วนตัวไม่ถูกส่งไปยังบุคคลอื่น</span></li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span><strong>รวดเร็ว</strong>ไม่ต้องรออัปโหลดหรือดาวน์โหลดไฟล์ขนาดใหญ่</span></li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span><strong>ประหยัดอินเทอร์เน็ต</strong>ใช้งานได้ดีแม้สัญญาณอินเทอร์เน็ตไม่แรง</span></li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><span><strong>ไม่มีข้อมูลตกค้าง</strong>ปิดหน้าเว็บแล้วข้อมูลจะถูกลบทันที</span></li>
+            </ul>
+          </div>
+
+          <div class="bento__tile bento__devices" data-reveal>
+            <div class="devices">
+              <span class="devices__item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg><small>คอมพิวเตอร์</small></span>
+              <span class="devices__item"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.2" /><path d="M11 18.5h2" /></svg><small>แท็บเล็ต</small></span>
+              <span class="devices__item"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2" /><path d="M11 18.5h2" /></svg><small>โทรศัพท์</small></span>
+            </div>
+            <div class="bento__head bento__head--plain"><span>ใช้ได้ทุกอุปกรณ์<small>เปิดผ่านเว็บเบราว์เซอร์ได้ทันที ไม่ต้องติดตั้งโปรแกรมหรือสมัครสมาชิก และใช้งานได้ฟรีทุกฟังก์ชัน</small></span></div>
+            <div class="devices__free"><b>ฟรี</b><span>ไม่มีค่าใช้จ่าย · ไม่มีโฆษณา</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 10 TRY IT ============ -->
+      <section class="section section--slide" id="try">
+        <div class="try" data-reveal>
+          <div class="try__qr"><div id="try-qr"></div></div>
+          <div class="try__text">
+            <span class="section__num">12</span>
+            <h2 class="try__title">ทดลองใช้งาน<br />ได้แล้ววันนี้</h2>
+            <p>สแกนคิวอาร์โค้ดด้วยกล้องโทรศัพท์ เพื่อเปิดเว็บไซต์และทดลองใช้เครื่องมือทั้งหมดได้ทันที</p>
+            <a class="try__url" href="https://smet-sura.online" target="_blank" rel="noopener">smet-sura.online</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ THANKS ============ -->
+      <section class="section section--slide thanks" id="thanks">
+        <p class="thanks__kicker" data-reveal>SMET-SURA</p>
+        <h2 class="thanks__title" data-reveal>ขอบคุณ<span>Thank you</span></h2>
+      </section>
+
+    </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="footer">
+      <div class="footer__big" aria-hidden="true">SMET-SURA</div>
+      <div class="footer__row">
+        <span id="copyright">© 2026 SMET-SURA</span>
+        <a href="#top" data-magnetic>กลับสู่ด้านบน ↑</a>
+      </div>
+    </footer>
+
+    <!-- ============ GAME MODAL ============ -->
+    <div class="modal" id="game-modal" hidden>
+      <div class="modal__backdrop" data-close></div>
+      <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="game-title">
+        <div class="modal__head">
+          <button class="icon-btn" id="game-back" aria-label="กลับไปหน้ารวมเกม" title="กลับ" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg></button>
+          <div class="modal__title">
+            <h3 id="game-title">GAME CENTER</h3>
+            <small id="game-sub">เลือกเกมที่อยากเล่น เพื่อพักสมองระหว่างใช้งาน</small>
+          </div>
+          <button class="icon-btn gx-sound" id="game-sound" aria-label="เปิด/ปิดเสียง" title="เสียง">
+            <svg class="i-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></svg>
+            <svg class="i-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M17 9l5 6M22 9l-5 6" /></svg>
+          </button>
+          <button class="icon-btn" data-close aria-label="ปิด"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
+        <div class="game__progress" id="game-progress" hidden>
+          <span>กำลังลบพื้นหลัง</span><div class="game__bar"><i id="game-bar"></i></div><b id="game-pct">0%</b>
+          <button class="btn btn--tiny btn--primary" id="game-done" hidden>ประมวลผลเสร็จสิ้น · ดูผลลัพธ์</button>
+        </div>
+        <div class="game__wrap"><div class="gc__hub" id="gc-hub"></div><div class="gc__view" id="gc-view" hidden></div></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
