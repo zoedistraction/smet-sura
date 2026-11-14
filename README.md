@@ -1,30 +1,30 @@
 # SMET-SURA
 
-สตูดิโอภาพอัจฉริยะ: ลบพื้นหลังด้วย AI, สติกเกอร์, แปลงไฟล์ PDF/รูป, QR Generator, มินิเกม
-ทุกอย่างทำงานในเบราว์เซอร์ ไม่ต้องมีเซิร์ฟเวอร์ backend
+A smart image studio: AI background removal, stickers, PDF/image conversion, a QR generator, and mini games.
+Everything runs in the browser, with no backend server required.
 
-## รันในเครื่อง
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
-เปิด http://localhost:5173
+Open http://localhost:5173
 
-## ใส่รูปสมาชิก
+## Adding member photos
 
-การ์ดสมาชิกเป็นตัวสูทที่วาดไว้แล้ว ใส่แค่ **รูปหน้า** ก็พอ
+The member cards already have a drawn suit body, so you only need to add a **face photo**.
 
-1. ลบพื้นหลังรูปหน้า (เห็นถึงคอหรือไหล่) ในหน้า "ลบพื้นหลังภาพ" ของเว็บนี้ เลือกโมเดลภาพบุคคล แล้วดาวน์โหลด PNG
-2. วางไฟล์ไว้ที่ `public/team/` เช่น `public/team/face1.png`
-3. แก้ `src/team.js` ในตัวแปร `MEMBERS`: ชื่อ ชื่อเล่น ตำแหน่ง และ `face: "/team/face1.png"`
+1. Remove the background from the face photo (showing down to the neck or shoulders) using this site's "Remove Background" page. Choose the portrait model, then download the PNG.
+2. Put the file in `public/team/`, e.g. `public/team/face1.png`.
+3. Edit the `MEMBERS` variable in `src/team.js`: name, nickname, position, and `face: "/team/face1.png"`.
 
-เว็บจะหาหัวกับคอให้อัตโนมัติ ตัดไหล่/เสื้อเดิมออก และซ่อนคอใต้ปกเสื้อ ถ้ายังไม่พอดีปรับ `fit` (`scale`, `x`, `y`) ได้
+The site automatically finds the head and neck, trims off the original shoulders/clothing, and tucks the neck under the collar. If it still doesn't fit well, adjust `fit` (`scale`, `x`, `y`).
 
-## Deploy ขึ้น Firebase Hosting
+## Deploy to Firebase Hosting
 
-1. สร้างโปรเจกต์ที่ https://console.firebase.google.com (เช่นชื่อ `smet-sura`)
-2. ในโฟลเดอร์นี้:
+1. Create a project at https://console.firebase.google.com (e.g. named `smet-sura`).
+2. In this folder:
 
 ```bash
 npx firebase-tools login
@@ -32,35 +32,35 @@ npx firebase-tools use --add
 npm run deploy
 ```
 
-เว็บจะอยู่ที่ `https://<project-id>.web.app`
+The site will be live at `https://<project-id>.web.app`
 
-## ระบบลบพื้นหลัง
+## Background removal
 
-ใช้โมเดลจากคลังของแอป [ImageToolbox](https://github.com/T8RIN/ImageToolbox) (`huggingface.co/T8RIN/imagetoolbox-models`) รันด้วย ONNX Runtime Web ใน Web Worker (หน้าเว็บไม่ค้าง)
+Uses models from the [ImageToolbox](https://github.com/T8RIN/ImageToolbox) app's model library (`huggingface.co/T8RIN/imagetoolbox-models`), run with ONNX Runtime Web inside a Web Worker (so the page doesn't freeze).
 
-| โมเดล | ใช้กับ | ขนาด | ประมวลผลที่ |
+| Model | Best for | Size | Runs on |
 |---|---|---|---|
-| MODNet portrait matting | ภาพบุคคล เส้นผม (ค่าเริ่มต้น) | 26 MB | การ์ดจอ (WebGPU) ถ้ามี ไม่งั้น CPU |
-| ISNet general | สิ่งของ สัตว์ อาหาร | 179 MB | CPU หลายเธรด |
+| MODNet portrait matting | People, hair (default) | 26 MB | GPU (WebGPU) if available, otherwise CPU |
+| ISNet general | Objects, animals, food | 179 MB | Multi-threaded CPU |
 
-- ดาวน์โหลดโมเดลครั้งแรกครั้งเดียว แล้วเก็บใน Cache ของเบราว์เซอร์ **ควรเปิดเว็บลองใช้ทั้ง 2 โมเดลก่อนนำเสนอ**
-- ISNet ต้องลบค่า 0.5 จากพิกเซลก่อนเข้าโมเดล (ImageToolbox ไม่ได้ทำ) ไม่งั้นตัววัตถุจะโปร่งแสงบางส่วน
-- BiRefNet / InSPyReNet ของ ImageToolbox ใหญ่เกินกว่าที่เบราว์เซอร์จะรันได้ (หน่วยความจำไม่พอ)
-- ไฟล์ `public/ort/` คือ runtime ของ ONNX (คัดลอกจาก `node_modules/onnxruntime-web/dist`) ต้องอยู่โดเมนเดียวกับเว็บเพื่อให้ใช้หลายเธรดได้
-- `firebase.json` และ `vite.config.js` ตั้ง header COOP/COEP ไว้แล้ว (จำเป็นสำหรับหลายเธรด)
+- Models are downloaded once on first use, then stored in the browser cache. **Open the site and try both models before presenting.**
+- ISNet requires subtracting 0.5 from the pixels before feeding them into the model (ImageToolbox doesn't do this); otherwise the subject comes out partially transparent.
+- ImageToolbox's BiRefNet / InSPyReNet models are too large to run in a browser (not enough memory).
+- The files in `public/ort/` are the ONNX runtime (copied from `node_modules/onnxruntime-web/dist`). They must be served from the same domain as the site for multi-threading to work.
+- `firebase.json` and `vite.config.js` already set the COOP/COEP headers (required for multi-threading).
 
-## โครงสร้าง
+## Project structure
 
 ```
-index.html            โครงหน้าเว็บทั้งหมด
-src/style.css         ธีม สี แอนิเมชัน (แก้สีได้ที่ :root ด้านบนสุด)
-src/main.js           intro, smooth scroll, scroll animation, สลับธีม
-src/fx/               พื้นหลังออโรร่า (WebGL), cursor, magnetic, tilt
-src/tools/removebg.js ลบพื้นหลัง + แปรง + สติกเกอร์ + เปลี่ยนพื้นหลัง
-src/tools/segment.js  ส่งภาพเข้า worker + ลบจุดรบกวน
-src/tools/bg-worker.js โหลด/แคชโมเดล + รัน ONNX
-src/tools/converter.js แปลง PDF ↔ รูป, เปลี่ยนสกุลรูป
-src/tools/qr.js       QR Generator
-src/tools/game.js     เกม Formula Catch
-src/team.js           ข้อมูลสมาชิก + แถบเลื่อน
+index.html             Entire page layout
+src/style.css          Theme, colors, animations (edit colors in :root at the very top)
+src/main.js            Intro, smooth scroll, scroll animations, theme toggle
+src/fx/                Aurora background (WebGL), cursor, magnetic, tilt effects
+src/tools/removebg.js  Background removal + brush + stickers + background replacement
+src/tools/segment.js   Sends images to the worker + noise cleanup
+src/tools/bg-worker.js Loads/caches models + runs ONNX
+src/tools/converter.js PDF ↔ image conversion, image format conversion
+src/tools/qr.js        QR Generator
+src/tools/game.js      Formula Catch game
+src/team.js            Member data + scrolling strip
 ```
