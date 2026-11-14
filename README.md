@@ -1,6 +1,6 @@
 # SMET-SURA
 
-A smart image studio: AI background removal, stickers, PDF/image conversion, a QR generator, and mini games.
+A smart image studio AI background removal, stickers, PDF/image conversion, a QR generator, and mini games.
 Everything runs in the browser, with no backend server required.
 
 ## Run locally
