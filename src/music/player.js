@@ -52,7 +52,7 @@ export function createPlayer(surface, callbacks) {
       api = yt;
       if (!wanted) { load = null; return; }
       const frame = document.createElement('iframe');
-      frame.title = 'วิดีโอ YouTube บนรถ';
+      frame.title = 'เครื่องเล่นวิดีโอ YouTube';
       frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.allowFullscreen = true;
       frame.src = 'https://www.youtube.com/embed/' + wanted.video + '?' + new URLSearchParams({

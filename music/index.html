@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101622">
-  <meta name="description" content="ขอเพลงและคลิป YouTube สำหรับจอบนรถบัส">
-  <title>คิวบนรถ · SMET-SURA</title>
+  <meta name="theme-color" content="#06060a">
+  <meta name="description" content="ค้นหาและเพิ่มวิดีโอ YouTube ลงในรายการเล่นร่วมกัน">
+  <title>รายการเล่นวิดีโอ · SMET-SURA</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <script type="module" src="/src/music/main.js"></script>
 </head>
 <body>
   <main>
     <header class="top">
-      <a href="/music/" class="brand"><span class="brand-mark" aria-hidden="true">♫</span>คิวบนรถ</a>
+      <a href="/music/" class="brand"><img src="/favicon.svg" width="30" height="30" alt=""><span>SMET<b>-</b>SURA</span></a>
       <span id="connection" class="connection">กำลังเชื่อมต่อ</span>
     </header>
 
     <section id="requestPanel" class="panel request" hidden>
-      <h1>ขอเพลงหรือคลิป</h1>
+      <h1>เพิ่มวิดีโอในรายการเล่น</h1>
       <form id="searchForm" autocomplete="off">
-        <label class="sr-only" for="query">ชื่อเพลง ชื่อคลิป หรือลิงก์ YouTube</label>
-        <input id="query" type="text" maxlength="350" placeholder="ค้นชื่อ หรือวางลิงก์ YouTube" enterkeyhint="search" required>
+        <label class="sr-only" for="query">ชื่อวิดีโอหรือลิงก์ YouTube</label>
+        <input id="query" type="text" maxlength="350" placeholder="ค้นหาวิดีโอหรือวางลิงก์ YouTube" enterkeyhint="search" required>
         <button id="search">ค้นหา</button>
       </form>
       <p id="searchNotice" class="notice" role="status" hidden></p>
@@ -29,32 +30,32 @@
     <div class="layout">
       <section class="panel screen">
         <div class="heading">
-          <h1 id="screenHeading" hidden>จอรถบัส</h1>
+          <h1 id="screenHeading" hidden>เครื่องเล่นวิดีโอ</h1>
           <h2 id="playingHeading">กำลังเล่น</h2>
           <span id="playbackStatus" class="eyebrow"></span>
         </div>
         <div id="stage" class="stage" hidden>
           <div id="videoSurface"></div>
-          <div id="placeholder" class="placeholder"><span aria-hidden="true">♫</span><p id="stageHint">รอเพลงแรก</p></div>
+          <div id="placeholder" class="placeholder"><p id="stageHint">ยังไม่มีวิดีโอในรายการเล่น</p></div>
         </div>
         <div id="now" class="now">ยังไม่มีวิดีโอกำลังเล่น</div>
         <div id="controls" class="actions" hidden>
           <button id="play" disabled>เริ่มเล่น</button>
-          <button id="skip" class="secondary" disabled>ข้ามคลิป</button>
+          <button id="skip" class="secondary" disabled>ข้ามวิดีโอ</button>
         </div>
         <p id="playerNotice" class="notice" role="status" hidden></p>
       </section>
 
       <aside class="side">
         <section id="invite" class="panel invite" hidden>
-          <h2>สแกนเพื่อขอเพลง</h2>
-          <div id="qr"></div>
-          <a id="joinLink" class="join-link" href="/music/"></a>
+          <h2>สแกนเพื่อเพิ่มวิดีโอ</h2>
+          <img id="qr" width="260" height="260" alt="QR Code สำหรับเปิดหน้าเพิ่มวิดีโอ">
+          <a class="join-link" href="https://smet-sura.online/music/">smet-sura.online/music/</a>
         </section>
         <section class="panel queue">
-          <div class="heading"><h2>คิวถัดไป</h2><span id="count" class="eyebrow">0 รายการ</span></div>
+          <div class="heading"><h2>รายการถัดไป</h2><span id="count" class="eyebrow">0 รายการ</span></div>
           <ol id="queue"></ol>
-          <p id="empty" class="muted">ยังไม่มีรายการในคิว</p>
+          <p id="empty" class="muted">ยังไม่มีวิดีโอในรายการเล่น</p>
         </section>
       </aside>
     </div>

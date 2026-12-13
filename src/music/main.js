@@ -1,7 +1,7 @@
-import QRCodeStyling from 'qr-code-styling';
 import { connect } from './store.js';
 import { createPlayer } from './player.js';
 import { describeVideo, parseVideoId, searchVideos, thumbnail, watchUrl } from './youtube.js';
+import shareQR from './share-qr.webp';
 import './style.css';
 
 const el = id => document.getElementById(id);
@@ -44,12 +44,12 @@ function setControls() {
   el('play').textContent = playing ? 'พัก' : hasVideo ? 'เล่น' : 'เริ่มเล่น';
   el('play').disabled = !hasVideo && (!state.ready || !state.queue.length || advancing);
   el('skip').disabled = !state.ready || !hasVideo || advancing;
-  el('stageHint').textContent = state.queue.length ? 'กดเริ่มเล่นเมื่อพร้อม' : 'รอเพื่อนเพิ่มเพลงหรือคลิป';
+  el('stageHint').textContent = state.queue.length ? 'เลือกเริ่มเล่นเพื่อเปิดวิดีโอ' : 'ยังไม่มีวิดีโอในรายการเล่น';
   el('playbackStatus').textContent = hasVideo && playing ? 'กำลังเล่น' : '';
 }
 
 function refreshForm() {
-  el('search').textContent = parseVideoId(el('query').value) ? 'เพิ่มเข้าคิว' : 'ค้นหา';
+  el('search').textContent = parseVideoId(el('query').value) ? 'เพิ่มในรายการ' : 'ค้นหา';
   el('search').disabled = !state.ready || searching || saving;
   for (const button of el('results').querySelectorAll('button')) button.disabled = saving || !state.ready;
 }
@@ -95,7 +95,7 @@ async function advance(expected) {
   try {
     await bus.advance(expected, state.queue[0]);
   } catch {
-    status('playerNotice', 'เปลี่ยนคลิปไม่สำเร็จ ลองกดอีกครั้งเมื่อเชื่อมต่อแล้ว');
+    status('playerNotice', 'ไม่สามารถเปลี่ยนวิดีโอได้ กรุณาลองใหม่เมื่อเชื่อมต่อแล้ว');
   } finally {
     advancing = false;
     setControls();
@@ -107,7 +107,7 @@ function resultCard(item) {
   const add = document.createElement('button');
   add.type = 'button';
   add.textContent = 'เพิ่ม';
-  add.setAttribute('aria-label', 'เพิ่ม ' + item.title + ' เข้าคิว');
+  add.setAttribute('aria-label', 'เพิ่ม ' + item.title + ' ในรายการเล่น');
   add.onclick = () => enqueue(item);
   row.append(song(item), add);
   return row;
@@ -120,15 +120,15 @@ async function enqueue(item) {
   try {
     const video = item.title ? item : await describeVideo(item.video, searchKey);
     if (!video) {
-      status('searchNotice', 'คลิปนี้เปิดบนจอรถไม่ได้ ลองเลือกคลิปอื่น');
+      status('searchNotice', 'ไม่สามารถเล่นวิดีโอนี้ได้ กรุณาเลือกวิดีโออื่น');
       return;
     }
     await bus.add(video);
     el('query').value = '';
     el('results').replaceChildren();
-    status('searchNotice', 'เพิ่มเข้าคิวแล้ว');
+    status('searchNotice', 'เพิ่มในรายการเล่นแล้ว');
   } catch {
-    status('searchNotice', 'เพิ่มไม่สำเร็จ ลองอีกครั้ง');
+    status('searchNotice', 'ไม่สามารถเพิ่มวิดีโอได้ กรุณาลองใหม่');
   } finally {
     saving = false;
     refreshForm();
@@ -140,7 +140,7 @@ function linkToSearch(query) {
   link.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
   link.target = '_blank';
   link.rel = 'noopener';
-  link.textContent = 'ค้นบน YouTube แล้วนำลิงก์มาวาง';
+  link.textContent = 'ค้นหาบน YouTube แล้วคัดลอกลิงก์มาวาง';
   el('searchNotice').append(' ', link);
 }
 
@@ -148,24 +148,16 @@ if (drive) {
   document.body.classList.add('drive');
   for (const id of ['stage', 'invite', 'controls', 'screenHeading']) el(id).hidden = false;
   el('playingHeading').hidden = true;
-  const join = new URL('/music/', location.origin);
-  el('joinLink').href = join.href;
-  el('joinLink').textContent = join.host + join.pathname;
-  const qr = new QRCodeStyling({
-    width: 260, height: 260, margin: 15, type: 'svg', data: join.href,
-    dotsOptions: { color: '#0c1220' }, backgroundOptions: { color: '#fff' },
-    qrOptions: { errorCorrectionLevel: 'M' }
-  });
-  qr.append(el('qr'));
+  el('qr').src = shareQR;
   player = createPlayer(el('videoSurface'), {
     ready() { status('playerNotice'); },
     playing() { playing = true; status('playerNotice'); setControls(); },
     paused() { playing = false; setControls(); },
-    blocked() { playing = false; status('playerNotice', 'กด “เล่น” หรือกดบนวิดีโอเพื่อเปิดเพลง'); setControls(); },
+    blocked() { playing = false; status('playerNotice', 'เลือก “เล่น” หรือกดที่วิดีโอเพื่อเริ่มเล่น'); setControls(); },
     setupError(message) { status('playerNotice', message); },
     ended(id) { enabled = true; void advance(id); },
     videoError(id) {
-      status('playerNotice', 'YouTube เปิดคลิปนี้ไม่ได้ กำลังข้ามไปคลิปถัดไป');
+      status('playerNotice', 'ไม่สามารถเล่นวิดีโอนี้ได้ ระบบจะข้ามไปยังรายการถัดไป');
       setTimeout(() => {
         if (state.current?.id === id) { enabled = true; void advance(id); }
       }, 2400);
@@ -196,7 +188,7 @@ if (drive) {
     el('results').replaceChildren();
     if (id) { await enqueue({ video: id }); return; }
     if (!searchKey) {
-      status('searchNotice', 'ใช้ลิงก์ YouTube เพื่อเพิ่มเข้าคิว');
+      status('searchNotice', 'วางลิงก์ YouTube เพื่อเพิ่มวิดีโอในรายการเล่น');
       linkToSearch(query);
       return;
     }
@@ -206,11 +198,11 @@ if (drive) {
       const results = await searchVideos(query, searchKey);
       el('results').replaceChildren(...results.map(resultCard));
       if (!results.length) {
-        status('searchNotice', 'ไม่เจอคลิปที่เปิดบนจอได้');
+        status('searchNotice', 'ไม่พบวิดีโอที่สามารถเล่นได้');
         linkToSearch(query);
       }
     } catch {
-      status('searchNotice', 'ค้นในเว็บไม่สำเร็จ');
+      status('searchNotice', 'ไม่สามารถค้นหาวิดีโอได้');
       linkToSearch(query);
     } finally {
       searching = false;
@@ -223,8 +215,8 @@ refreshForm();
 setControls();
 function connectionError() {
   el('connection').dataset.ready = 'false';
-  el('connection').textContent = 'เชื่อมต่อคิวไม่ได้';
-  status(drive ? 'playerNotice' : 'searchNotice', 'เชื่อมต่อคิวไม่ได้ ลองเปิดหน้านี้ใหม่');
+  el('connection').textContent = 'การเชื่อมต่อขัดข้อง';
+  status(drive ? 'playerNotice' : 'searchNotice', 'ไม่สามารถเชื่อมต่อรายการเล่นได้ กรุณาโหลดหน้านี้ใหม่');
 }
 try {
   bus = await connect();
