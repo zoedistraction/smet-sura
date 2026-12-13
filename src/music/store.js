@@ -53,11 +53,20 @@ export function musicStore(db, playlistId = 'main') {
     add({ video, title }) {
       return setDoc(doc(items), { video, title: title.trim().slice(0, 180), addedAt: serverTimestamp() });
     },
-    moveToFront(id) {
+    move(id, referenceId = null, after = false) {
+      if (id === referenceId) return Promise.resolve(true);
       return runTransaction(db, async tx => {
         const data = (await tx.get(playlist)).data();
         if (!(await tx.get(doc(items, id))).exists()) return false;
-        const order = [id, ...priorityIds(data).filter(other => other !== id)];
+        if (referenceId && !(await tx.get(doc(items, referenceId))).exists()) return false;
+
+        const visible = new Set(queue.map(item => item.id));
+        if (referenceId) visible.add(referenceId);
+        const priority = priorityIds(data).filter(other => visible.has(other));
+        const order = [...new Set([...priority, ...visible])]
+          .filter(other => other !== id && other !== data?.current?.id);
+        const position = referenceId ? order.indexOf(referenceId) + Number(after) : 0;
+        order.splice(position, 0, id);
         tx.set(playlist, { current: data?.current ?? null, priority: order.slice(0, queueLimit) }, { merge: true });
         return true;
       });
@@ -80,13 +89,17 @@ export function musicStore(db, playlistId = 'main') {
         if ((actual?.id ?? null) !== expected) return false;
         const order = priorityIds(data);
         const candidates = selectedId ? [selectedId] : new Set([...order, ...pendingIds]);
+        const missing = new Set();
         for (const id of candidates) {
           const item = doc(items, id);
           const next = (await tx.get(item)).data();
-          if (!next) continue;
+          if (!next) {
+            missing.add(id);
+            continue;
+          }
           tx.set(playlist, {
             current: { id, video: next.video, title: next.title },
-            priority: order.filter(other => other !== id)
+            priority: order.filter(other => other !== id && !missing.has(other))
           }, { merge: true });
           tx.delete(item);
           return true;

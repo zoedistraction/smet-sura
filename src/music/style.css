@@ -93,6 +93,11 @@ button:disabled { opacity: .47; cursor: default; }
 .queue ol { margin-top: 10px; max-height: 40vh; overflow: auto; }
 .queue li, .results li { padding: 9px 0; border-top: 1px solid var(--edge); }
 .queue-entry, .results li { display: flex; align-items: center; gap: 8px; }
+.queue-hint { margin-top: 4px; font-size: .85rem; }
+.queue-handle { flex: 0 0 20px; text-align: center; color: var(--accent-ink); font-size: 1.15rem; cursor: grab; user-select: none; }
+.queue li[data-dragging] { opacity: .5; }
+.queue li[data-drop="before"] { box-shadow: inset 0 2px var(--accent); }
+.queue li[data-drop="after"] { box-shadow: inset 0 -2px var(--accent); }
 .queue-actions { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 0 27px; }
 .queue-actions button { min-height: 36px; padding: 4px 8px; border-radius: 7px; font-size: .875rem; }
 .results:not(:empty) { margin-top: 12px; }

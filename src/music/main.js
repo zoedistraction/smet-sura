@@ -21,6 +21,8 @@ let playing = false;
 let searching = false;
 let saving = false;
 let player;
+let draggedRow;
+let dropRow;
 
 function status(id, message = '') {
   const target = el(id);
@@ -50,7 +52,7 @@ function setControls() {
   el('play').disabled = !hasVideo && (!state.ready || !state.queue.length || busy);
   el('skip').disabled = !state.ready || !hasVideo || busy;
   for (const button of el('queue').querySelectorAll('button')) {
-    button.disabled = !state.ready || busy || button.dataset.first === 'true';
+    button.disabled = !state.ready || busy || button.dataset.boundary === 'true';
   }
   el('stageHint').textContent = state.queue.length ? 'เลือกเริ่มเล่นเพื่อเปิดวิดีโอ' : 'ยังไม่มีวิดีโอในรายการเล่น';
   el('playbackStatus').textContent = hasVideo && playing ? 'กำลังเล่น' : '';
@@ -60,6 +62,64 @@ function refreshForm() {
   el('search').textContent = parseVideoId(el('query').value) ? 'เพิ่มในรายการ' : 'ค้นหา';
   el('search').disabled = !state.ready || searching || saving;
   for (const button of el('results').querySelectorAll('button')) button.disabled = saving || !state.ready;
+}
+
+function clearDrop() {
+  dropRow?.removeAttribute('data-drop');
+  dropRow = null;
+}
+
+function endQueueDrag() {
+  draggedRow?.removeAttribute('data-dragging');
+  draggedRow = null;
+  clearDrop();
+}
+
+function dropAfter(event, row) {
+  const bounds = row.getBoundingClientRect();
+  return event.clientY >= bounds.top + bounds.height / 2;
+}
+
+function addDragHandle(row, entry, id) {
+  const handle = document.createElement('span');
+  handle.className = 'queue-handle';
+  handle.textContent = '⠿';
+  handle.draggable = true;
+  handle.title = 'ลากเพื่อจัดลำดับ';
+  handle.setAttribute('aria-hidden', 'true');
+  row.dataset.queueId = id;
+  entry.prepend(handle);
+
+  handle.ondragstart = event => {
+    if (!state.ready || advancing || editingQueue) {
+      event.preventDefault();
+      return;
+    }
+    draggedRow = row;
+    row.dataset.dragging = 'true';
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', id);
+  };
+  handle.ondragend = endQueueDrag;
+  row.ondragover = event => {
+    if (!draggedRow || row === draggedRow) {
+      clearDrop();
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    if (dropRow !== row) clearDrop();
+    dropRow = row;
+    row.dataset.drop = dropAfter(event, row) ? 'after' : 'before';
+  };
+  row.ondrop = event => {
+    if (!draggedRow) return;
+    event.preventDefault();
+    const source = draggedRow.dataset.queueId;
+    const after = dropAfter(event, row);
+    endQueueDrag();
+    if (source !== id) void editQueue(() => bus.move(source, id, after));
+  };
 }
 
 function queueRow(item, index) {
@@ -72,6 +132,7 @@ function queueRow(item, index) {
   li.append(entry);
 
   if (drive) {
+    if (state.queue.length > 1) addDragHandle(li, entry, item.id);
     const actions = document.createElement('div');
     actions.className = 'queue-actions';
     const button = (text, caption, handler) => {
@@ -89,13 +150,21 @@ function queueRow(item, index) {
       void advance(state.current?.id ?? null, item.id);
     });
     const move = button('ย้ายขึ้นอันดับแรก', 'ย้ายขึ้นอันดับแรก', () => {
-      void editQueue(() => bus.moveToFront(item.id));
+      void editQueue(() => bus.move(item.id));
     });
-    move.dataset.first = String(index === 0);
+    move.dataset.boundary = String(index === 0);
+    const up = button('ขึ้น', 'เลื่อนขึ้นหนึ่งตำแหน่ง', () => {
+      void editQueue(() => bus.move(item.id, state.queue[index - 1].id));
+    });
+    up.dataset.boundary = String(index === 0);
+    const down = button('ลง', 'เลื่อนลงหนึ่งตำแหน่ง', () => {
+      void editQueue(() => bus.move(item.id, state.queue[index + 1].id, true));
+    });
+    down.dataset.boundary = String(index === state.queue.length - 1);
     const remove = button('ลบ', 'ลบออกจากรายการ', () => {
       void editQueue(() => bus.remove(item.id));
     });
-    actions.append(play, move, remove);
+    actions.append(play, up, down, move, remove);
     li.append(actions);
   }
   return li;
@@ -119,9 +188,11 @@ function render(next) {
   const mark = JSON.stringify(next.queue);
   if (mark !== queueRendered) {
     queueRendered = mark;
+    endQueueDrag();
     const entries = next.queue.map(queueRow);
     el('queue').replaceChildren(...entries);
     el('empty').hidden = entries.length > 0;
+    el('reorderHint').hidden = !drive || entries.length < 2;
     el('count').textContent = entries.length + ' รายการ';
   }
   refreshForm();
@@ -207,6 +278,9 @@ document.title = el('playlistLabel').textContent + ' · SMET-SURA';
 
 if (drive) {
   document.body.classList.add('drive');
+  el('queue').ondragleave = event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) clearDrop();
+  };
   for (const id of ['stage', 'invite', 'controls', 'screenHeading']) el(id).hidden = false;
   el('playingHeading').hidden = true;
   const image = second ? shareQR2 : shareQR;
