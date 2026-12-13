@@ -47,7 +47,30 @@ button:disabled { opacity: .47; cursor: default; }
 .placeholder { background: var(--ink); display: grid; place-content: center; text-align: center; color: var(--muted); padding: 12px; }
 .now { margin-top: 11px; color: var(--muted); }
 .invite { text-align: center; }
-#qr { display: block; margin: 12px auto 8px; width: min(100%, 260px); height: auto; border: 1px solid var(--edge); border-radius: 9px; }
+.qr-frame { position: relative; margin: 12px auto 8px; width: min(100%, 260px); border: 1px solid var(--edge); border-radius: 9px; overflow: hidden; }
+#qr { display: block; width: 100%; height: auto; }
+.qr-mark { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .qr-mark {
+    /* The center 224 pixels of the 1024-pixel image contain only the logo. */
+    display: block;
+    position: absolute;
+    inset: 39.0625%;
+    overflow: hidden;
+    background: #0b0b10;
+    pointer-events: none;
+  }
+  .qr-mark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url('./share-qr.webp') center / calc(100% / .21875) no-repeat;
+    animation: qr-mark-spin 14s linear infinite;
+  }
+  @keyframes qr-mark-spin {
+    to { transform: rotate(1turn); }
+  }
+}
 .join-link { display: inline-block; max-width: 100%; color: var(--accent-ink); font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 750; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: .2em; }
 .join-link:hover { color: #a6d6ff; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
