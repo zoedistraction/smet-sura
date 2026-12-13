@@ -30,7 +30,7 @@ button:disabled { opacity: .47; cursor: default; }
 .brand-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; letter-spacing: .12em; color: inherit; text-decoration: none; }
 .brand b { color: var(--accent); }
-.connection, .copyright, .eyebrow, .muted, .join-link { color: var(--muted); }
+.connection, .copyright, .eyebrow, .muted { color: var(--muted); }
 .copyright { font-size: .78rem; letter-spacing: .04em; }
 .connection { flex-shrink: 0; font-size: .87rem; }
 .connection[data-ready=true]::before { display: inline-block; content: ""; width: 7px; height: 7px; margin-inline-end: 6px; border-radius: 100%; background: var(--accent); }
@@ -48,7 +48,8 @@ button:disabled { opacity: .47; cursor: default; }
 .now { margin-top: 11px; color: var(--muted); }
 .invite { text-align: center; }
 #qr { display: block; margin: 12px auto 8px; width: min(100%, 260px); height: auto; border: 1px solid var(--edge); border-radius: 9px; }
-.join-link { overflow-wrap: anywhere; font-size: .95rem; }
+.join-link { display: inline-block; width: min(100%, 260px); min-height: 48px; padding: 10px 8px; border-radius: 9px; background: var(--accent); color: var(--ink); font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 750; overflow-wrap: anywhere; text-decoration: none; }
+.join-link:hover { background: var(--accent-ink); text-decoration: underline; }
 .queue ol, .results { padding: 0; list-style: none; }
 .queue ol { margin-top: 10px; max-height: 40vh; overflow: auto; }
 .queue li, .results li { padding: 9px 0; border-top: 1px solid var(--edge); }
