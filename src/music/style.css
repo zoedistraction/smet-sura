@@ -48,8 +48,23 @@ button:disabled { opacity: .47; cursor: default; }
 .now { margin-top: 11px; color: var(--muted); }
 .invite { text-align: center; }
 #qr { display: block; margin: 12px auto 8px; width: min(100%, 260px); height: auto; border: 1px solid var(--edge); border-radius: 9px; }
-.join-link { display: inline-block; width: min(100%, 260px); min-height: 48px; padding: 10px 8px; border-radius: 9px; background: var(--accent); color: var(--ink); font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 750; overflow-wrap: anywhere; text-decoration: none; }
-.join-link:hover { background: var(--accent-ink); text-decoration: underline; }
+.join-link { display: inline-block; max-width: 100%; color: var(--accent-ink); font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 750; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: .2em; }
+.join-link:hover { color: #a6d6ff; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (background-clip: text) {
+    .join-link {
+      background-image: linear-gradient(100deg, var(--accent-ink) 43%, #e3f7ff 50%, var(--accent-ink) 57%);
+      background-size: 240% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: join-link-shine 7s ease-in-out infinite;
+    }
+    @keyframes join-link-shine {
+      0%, 72% { background-position: 100% 0; }
+      90%, 100% { background-position: 0 0; }
+    }
+  }
+}
 .queue ol, .results { padding: 0; list-style: none; }
 .queue ol { margin-top: 10px; max-height: 40vh; overflow: auto; }
 .queue li, .results li { padding: 9px 0; border-top: 1px solid var(--edge); }
