@@ -4,12 +4,19 @@ import { createPlayer } from './player.js';
 import { describeVideo, parseVideoId, searchVideos, thumbnail, watchUrl } from './youtube.js';
 import shareQR from './share-qr.webp';
 import shareQR2 from './share-qr-2.webp';
+import shareQR3 from './share-qr-3.webp';
 import './style.css';
 
 const el = id => document.getElementById(id);
-const second = /^\/music2(?:\/|$)/.test(location.pathname);
-const drive = /^\/(?:music\/player|music2\/player2)\/?$/.test(location.pathname);
-const requestPath = second ? '/music2' : '/music/';
+const playlists = {
+  music: { id: 'main', number: 1, requestPath: '/music/', playerPath: '/music/player', image: shareQR },
+  music2: { id: 'second', number: 2, requestPath: '/music2', playerPath: '/music2/player2', image: shareQR2 },
+  music3: { id: 'third', number: 3, requestPath: '/music3', playerPath: '/music3/player3', image: shareQR3 }
+};
+const section = location.pathname.split('/')[1];
+const playlist = Object.hasOwn(playlists, section) ? playlists[section] : playlists.music;
+const { requestPath, image } = playlist;
+const drive = location.pathname.replace(/\/$/, '') === playlist.playerPath;
 const searchKey = import.meta.env.VITE_BUS_YOUTUBE_KEY;
 let bus;
 let state = { current: null, queue: [], ready: false };
@@ -275,7 +282,7 @@ function linkToSearch(query) {
 }
 
 document.querySelector('.brand').href = requestPath;
-el('playlistLabel').textContent = second ? 'รายการเล่น 2' : 'รายการเล่น 1';
+el('playlistLabel').textContent = 'รายการเล่น ' + playlist.number;
 document.title = el('playlistLabel').textContent + ' · SMET-SURA';
 
 if (drive) {
@@ -285,7 +292,6 @@ if (drive) {
   };
   for (const id of ['stage', 'invite', 'controls', 'screenHeading']) el(id).hidden = false;
   el('playingHeading').hidden = true;
-  const image = second ? shareQR2 : shareQR;
   el('qr').src = image;
   el('qr').parentElement.style.setProperty('--qr-image', 'url("' + image + '")');
   const join = new URL(requestPath, 'https://smet-sura.online');
@@ -371,7 +377,7 @@ function setQueueAvailable(allowed) {
   }
 }
 try {
-  const { music, access } = await connect(second ? 'second' : 'main');
+  const { music, access } = await connect(playlist.id);
   bus = music;
   bindPlaylistAccess(access, drive, setQueueAvailable, connectionError);
 } catch { connectionError(); }

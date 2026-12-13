@@ -10,7 +10,7 @@ const isolation = {
 
 function musicRoute(server) {
   server.middlewares.use((req, _res, next) => {
-    if (/^\/(?:music\/player|music2(?:\/player2)?)\/?(?:\?|$)/.test(req.url)) req.url = "/music/index.html";
+    if (/^\/(?:music\/player|music2(?:\/player2)?|music3(?:\/player3)?)\/?(?:\?|$)/.test(req.url)) req.url = "/music/index.html";
     next();
   });
 }

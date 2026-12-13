@@ -8,7 +8,7 @@ service cloud.firestore {
 
     match /busMusic/{playlistId} {
       function supportedPlaylist() {
-        return playlistId in ['main', 'second'];
+        return playlistId in ['main', 'second', 'third'];
       }
 
       function lockPath() {

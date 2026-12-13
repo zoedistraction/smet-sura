@@ -7,11 +7,12 @@
     "rewrites": [
       { "source": "/music{,/**}", "destination": "/music/index.html" },
       { "source": "/music2{,/**}", "destination": "/music/index.html" },
+      { "source": "/music3{,/**}", "destination": "/music/index.html" },
       { "source": "**", "destination": "/index.html" }
     ],
     "headers": [
       {
-        "source": "!/@(music|music2)/**",
+        "source": "!/@(music|music2|music3)/**",
         "headers": [
           { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
           { "key": "Cross-Origin-Embedder-Policy", "value": "credentialless" }
@@ -21,7 +22,7 @@
       { "source": "/ort/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
       { "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
       {
-        "source": "/@(music|music2){,/**}",
+        "source": "/@(music|music2|music3){,/**}",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache" },
           { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
