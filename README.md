@@ -83,6 +83,12 @@ npx firebase-tools use --add
 npm run deploy
 ```
 
+## Bus music queue
+
+Open [the bus screen](https://smet-sura.online/music/player) on the playback computer. Its QR links to [the request page](https://smet-sura.online/music/), where passengers can paste a YouTube link or search by name. Both pages share one Firestore queue and work without account sign-in.
+
+Set `VITE_BUS_YOUTUBE_KEY` in `.env.production.local` to enable in-page search. Build with `npm run build` and deploy with `npx firebase-tools deploy --only hosting,firestore:rules --project smet-sura`.
+
 ## Technical notes
 
 - Background removal models come from the [ImageToolbox](https://github.com/T8RIN/ImageToolbox) model library (`huggingface.co/T8RIN/imagetoolbox-models`). They download once on first use and are then cached by the browser.
@@ -108,11 +114,3 @@ src/tools/*-worker.js   Web Workers that load and run the AI models
 src/games/              Game center: one module per game, plus the chess engine
 src/team.js             Team member cards
 ```
-
----
-
-<div align="center">
-
-This project is complete and no longer maintained. The repository is archived as a read-only record of the work.
-
-</div>

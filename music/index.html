@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101622">
+  <meta name="description" content="ขอเพลงและคลิป YouTube สำหรับจอบนรถบัส">
+  <title>คิวบนรถ · SMET-SURA</title>
+  <script type="module" src="/src/music/main.js"></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <a href="/music/" class="brand"><span class="brand-mark" aria-hidden="true">♫</span>คิวบนรถ</a>
+      <span id="connection" class="connection">กำลังเชื่อมต่อ</span>
+    </header>
+
+    <section id="requestPanel" class="panel request" hidden>
+      <h1>ขอเพลงหรือคลิป</h1>
+      <form id="searchForm" autocomplete="off">
+        <label class="sr-only" for="query">ชื่อเพลง ชื่อคลิป หรือลิงก์ YouTube</label>
+        <input id="query" type="text" maxlength="350" placeholder="ค้นชื่อ หรือวางลิงก์ YouTube" enterkeyhint="search" required>
+        <button id="search">ค้นหา</button>
+      </form>
+      <p id="searchNotice" class="notice" role="status" hidden></p>
+      <ul id="results" class="results" aria-label="ผลค้นหาจาก YouTube"></ul>
+    </section>
+
+    <div class="layout">
+      <section class="panel screen">
+        <div class="heading">
+          <h1 id="screenHeading" hidden>จอรถบัส</h1>
+          <h2 id="playingHeading">กำลังเล่น</h2>
+          <span id="playbackStatus" class="eyebrow"></span>
+        </div>
+        <div id="stage" class="stage" hidden>
+          <div id="videoSurface"></div>
+          <div id="placeholder" class="placeholder"><span aria-hidden="true">♫</span><p id="stageHint">รอเพลงแรก</p></div>
+        </div>
+        <div id="now" class="now">ยังไม่มีวิดีโอกำลังเล่น</div>
+        <div id="controls" class="actions" hidden>
+          <button id="play" disabled>เริ่มเล่น</button>
+          <button id="skip" class="secondary" disabled>ข้ามคลิป</button>
+        </div>
+        <p id="playerNotice" class="notice" role="status" hidden></p>
+      </section>
+
+      <aside class="side">
+        <section id="invite" class="panel invite" hidden>
+          <h2>สแกนเพื่อขอเพลง</h2>
+          <div id="qr"></div>
+          <a id="joinLink" class="join-link" href="/music/"></a>
+        </section>
+        <section class="panel queue">
+          <div class="heading"><h2>คิวถัดไป</h2><span id="count" class="eyebrow">0 รายการ</span></div>
+          <ol id="queue"></ol>
+          <p id="empty" class="muted">ยังไม่มีรายการในคิว</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

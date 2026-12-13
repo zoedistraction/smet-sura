@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validSong(song) {
+      return song.title is string && song.title.size() > 0 && song.title.size() <= 180
+        && song.video is string && song.video.matches('^[a-zA-Z0-9_-]{11}$');
+    }
+
+    match /busMusic/main {
+      allow get: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['current'])
+        && (request.resource.data.current == null
+          || (request.resource.data.current.keys().hasOnly(['id', 'video', 'title'])
+            && request.resource.data.current.id is string
+            && validSong(request.resource.data.current)));
+
+      match /queue/{item} {
+        allow get, list, delete: if true;
+        allow create: if request.resource.data.keys().hasOnly(['video', 'title', 'addedAt'])
+          && validSong(request.resource.data)
+          && request.resource.data.addedAt == request.time;
+      }
+    }
+  }
+}
