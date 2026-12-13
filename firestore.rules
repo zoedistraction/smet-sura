@@ -6,9 +6,14 @@ service cloud.firestore {
         && song.video is string && song.video.matches('^[a-zA-Z0-9_-]{11}$');
     }
 
-    match /busMusic/main {
-      allow get: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['current', 'priority'])
+    match /busMusic/{playlistId} {
+      function supportedPlaylist() {
+        return playlistId in ['main', 'second'];
+      }
+
+      allow get: if supportedPlaylist();
+      allow create, update: if supportedPlaylist()
+        && request.resource.data.keys().hasOnly(['current', 'priority'])
         && (!('priority' in request.resource.data)
           || (request.resource.data.priority is list && request.resource.data.priority.size() <= 100))
         && (request.resource.data.current == null
@@ -17,8 +22,9 @@ service cloud.firestore {
             && validSong(request.resource.data.current)));
 
       match /queue/{item} {
-        allow get, list, delete: if true;
-        allow create: if request.resource.data.keys().hasOnly(['video', 'title', 'addedAt'])
+        allow get, list, delete: if supportedPlaylist();
+        allow create: if supportedPlaylist()
+          && request.resource.data.keys().hasOnly(['video', 'title', 'addedAt'])
           && validSong(request.resource.data)
           && request.resource.data.addedAt == request.time;
       }

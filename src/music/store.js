@@ -10,14 +10,15 @@ function priorityIds(data) {
   return (data?.priority ?? []).filter(id => typeof id === 'string' && /^[A-Za-z0-9]{20}$/.test(id));
 }
 
-export async function connect() {
+export async function connect(playlistId) {
   const response = await fetch('/__/firebase/init.json');
   if (!response.ok) throw new Error('โหลด Firebase ไม่สำเร็จ');
-  return musicStore(getFirestore(initializeApp(await response.json(), 'bus-music')));
+  const db = getFirestore(initializeApp(await response.json(), 'bus-music'));
+  return musicStore(db, playlistId);
 }
 
-export function musicStore(db) {
-  const playlist = doc(db, 'busMusic', 'main');
+export function musicStore(db, playlistId = 'main') {
+  const playlist = doc(db, 'busMusic', playlistId);
   const items = collection(playlist, 'queue');
   let current = null;
   let priority = [];

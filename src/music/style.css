@@ -32,7 +32,8 @@ button:disabled { opacity: .47; cursor: default; }
 .brand b { color: var(--accent); }
 .connection, .copyright, .eyebrow, .muted { color: var(--muted); }
 .copyright { font-size: .78rem; letter-spacing: .04em; }
-.connection { flex-shrink: 0; font-size: .87rem; }
+.playlist-status { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 3px 12px; font-size: .87rem; }
+.playlist-label { color: var(--accent-ink); font-weight: 700; }
 .connection[data-ready=true]::before { display: inline-block; content: ""; width: 7px; height: 7px; margin-inline-end: 6px; border-radius: 100%; background: var(--accent); }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 29%); gap: 17px; align-items: start; }
 .guest .layout { grid-template-columns: 1fr; gap: 12px; }
@@ -64,7 +65,7 @@ button:disabled { opacity: .47; cursor: default; }
     content: "";
     position: absolute;
     inset: 0;
-    background: url('./share-qr.webp') center / calc(100% / .21875) no-repeat;
+    background: var(--qr-image) center / calc(100% / .21875) no-repeat;
     animation: qr-mark-spin 14s linear infinite;
   }
   @keyframes qr-mark-spin {
@@ -115,5 +116,6 @@ input { flex: 1; min-width: 0; border: 1px solid var(--field-edge); background: 
   .panel { padding: 13px; }
   .top { min-height: 60px; }
   .brand-group { flex-direction: column; align-items: flex-start; }
+  .playlist-status { flex-direction: column; align-items: flex-end; }
   .drive .side { grid-template-columns: 1fr; }
 }

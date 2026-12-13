@@ -85,7 +85,7 @@ npm run deploy
 
 ## Bus music queue
 
-Open [the bus screen](https://smet-sura.online/music/player) on the playback computer. Its QR links to [the request page](https://smet-sura.online/music/), where passengers can paste a YouTube link or search by name. Both pages share one Firestore queue and work without account sign-in.
+Open [player 1](https://smet-sura.online/music/player) on the first bus or [player 2](https://smet-sura.online/music2/player2) on the second. Each QR links to its own request page ([playlist 1](https://smet-sura.online/music/) or [playlist 2](https://smet-sura.online/music2)). Passengers can paste a YouTube link or search by name without signing in. The two Firestore queues are independent.
 
 Set `VITE_BUS_YOUTUBE_KEY` in `.env.production.local` to enable in-page search. Build with `npm run build` and deploy with `npx firebase-tools deploy --only hosting,firestore:rules --project smet-sura`.
 

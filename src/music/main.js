@@ -2,10 +2,13 @@ import { connect } from './store.js';
 import { createPlayer } from './player.js';
 import { describeVideo, parseVideoId, searchVideos, thumbnail, watchUrl } from './youtube.js';
 import shareQR from './share-qr.webp';
+import shareQR2 from './share-qr-2.webp';
 import './style.css';
 
 const el = id => document.getElementById(id);
-const drive = /^\/music\/player\/?$/.test(location.pathname);
+const second = /^\/music2(?:\/|$)/.test(location.pathname);
+const drive = /^\/(?:music\/player|music2\/player2)\/?$/.test(location.pathname);
+const requestPath = second ? '/music2' : '/music/';
 const searchKey = import.meta.env.VITE_BUS_YOUTUBE_KEY;
 let bus;
 let state = { current: null, queue: [], ready: false };
@@ -198,11 +201,21 @@ function linkToSearch(query) {
   el('searchNotice').append(' ', link);
 }
 
+document.querySelector('.brand').href = requestPath;
+el('playlistLabel').textContent = second ? 'รายการเล่น 2' : 'รายการเล่น 1';
+document.title = el('playlistLabel').textContent + ' · SMET-SURA';
+
 if (drive) {
   document.body.classList.add('drive');
   for (const id of ['stage', 'invite', 'controls', 'screenHeading']) el(id).hidden = false;
   el('playingHeading').hidden = true;
-  el('qr').src = shareQR;
+  const image = second ? shareQR2 : shareQR;
+  el('qr').src = image;
+  el('qr').parentElement.style.setProperty('--qr-image', 'url("' + image + '")');
+  const join = new URL(requestPath, 'https://smet-sura.online');
+  const link = document.querySelector('.join-link');
+  link.href = join.href;
+  link.textContent = join.host + join.pathname;
   player = createPlayer(el('videoSurface'), {
     ready() { status('playerNotice'); },
     playing() { playing = true; status('playerNotice'); setControls(); },
@@ -273,6 +286,6 @@ function connectionError() {
   status(drive ? 'playerNotice' : 'searchNotice', 'ไม่สามารถเชื่อมต่อรายการเล่นได้ กรุณาโหลดหน้านี้ใหม่');
 }
 try {
-  bus = await connect();
+  bus = await connect(second ? 'second' : 'main');
   bus.subscribe(render, connectionError);
 } catch { connectionError(); }
