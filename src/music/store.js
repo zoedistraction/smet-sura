@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+import { playlistAccess } from './access.js';
 import {
   collection, doc, getFirestore, limit, onSnapshot, orderBy, query,
   runTransaction, serverTimestamp, setDoc
@@ -13,8 +14,9 @@ function priorityIds(data) {
 export async function connect(playlistId) {
   const response = await fetch('/__/firebase/init.json');
   if (!response.ok) throw new Error('โหลด Firebase ไม่สำเร็จ');
-  const db = getFirestore(initializeApp(await response.json(), 'bus-music'));
-  return musicStore(db, playlistId);
+  const app = initializeApp(await response.json(), 'bus-music');
+  const db = getFirestore(app);
+  return { music: musicStore(db, playlistId), access: playlistAccess(app, db, playlistId) };
 }
 
 export function musicStore(db, playlistId = 'main') {

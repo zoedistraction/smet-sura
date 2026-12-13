@@ -22,6 +22,17 @@
       </div>
     </header>
 
+    <section id="pinPrompt" class="panel pin-prompt" hidden>
+      <h1 id="pinTitle">รายการเล่นนี้ล็อกอยู่</h1>
+      <form id="pinForm">
+        <label class="sr-only" for="accessPin">รหัส PIN 3 หลัก</label>
+        <input id="accessPin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{3}" maxlength="3" placeholder="PIN 3 หลัก" required>
+        <button id="submitPin" type="submit">เข้ารายการเล่น</button>
+        <button id="cancelPin" type="button" class="secondary" hidden>ยกเลิก</button>
+      </form>
+      <p id="pinNotice" class="notice" role="status" hidden></p>
+    </section>
+
     <section id="requestPanel" class="panel request" hidden>
       <h1>เพิ่มวิดีโอในรายการเล่น</h1>
       <form id="searchForm" autocomplete="off">
@@ -33,7 +44,7 @@
       <ul id="results" class="results" aria-label="ผลค้นหาจาก YouTube"></ul>
     </section>
 
-    <div class="layout">
+    <div id="playlistContent" class="layout" hidden>
       <section class="panel screen">
         <div class="heading">
           <h1 id="screenHeading" hidden>เครื่องเล่นวิดีโอ</h1>
@@ -45,10 +56,17 @@
           <div id="placeholder" class="placeholder"><p id="stageHint">ยังไม่มีวิดีโอในรายการเล่น</p></div>
         </div>
         <div id="now" class="now">ยังไม่มีวิดีโอกำลังเล่น</div>
-        <div id="controls" class="actions" hidden>
-          <button id="play" disabled>เริ่มเล่น</button>
-          <button id="skip" class="secondary" disabled>ข้ามวิดีโอ</button>
+        <div id="controls" class="player-toolbar" hidden>
+          <div class="actions">
+            <button id="play" disabled>เริ่มเล่น</button>
+            <button id="skip" class="secondary" disabled>ข้ามวิดีโอ</button>
+          </div>
+          <div class="access-controls">
+            <span id="playerPin" class="screen-pin" hidden>PIN <strong id="playerPinValue"></strong></span>
+            <button id="toggleLock" type="button" class="secondary" disabled>เปิดล็อก</button>
+          </div>
         </div>
+        <p id="lockNotice" class="notice" role="status" hidden></p>
         <p id="playerNotice" class="notice" role="status" hidden></p>
       </section>
 

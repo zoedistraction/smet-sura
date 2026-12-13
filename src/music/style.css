@@ -42,6 +42,14 @@ button:disabled { opacity: .47; cursor: default; }
 .heading, .actions { display: flex; align-items: center; gap: 10px; }
 .heading { justify-content: space-between; }
 .actions { flex-wrap: wrap; margin-top: 10px; }
+.player-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+.player-toolbar .actions { margin-top: 0; }
+.access-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-inline-start: auto; }
+.screen-pin { color: var(--accent-ink); white-space: nowrap; }
+.screen-pin strong { font-size: 1.4rem; font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.pin-prompt { max-width: 42rem; margin-bottom: 12px; }
+.pin-prompt form { flex-wrap: wrap; }
+#accessPin { flex: 0 1 9rem; }
 .stage { position: relative; display: grid; place-items: center; background: var(--ink); border-radius: 11px; overflow: hidden; aspect-ratio: 16/9; min-height: 200px; margin-top: 14px; }
 #videoSurface, .placeholder { position: absolute; inset: 0; }
 #videoSurface iframe { width: 100%; height: 100%; border: 0; }

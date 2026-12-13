@@ -1,4 +1,5 @@
 import { connect } from './store.js';
+import { bindPlaylistAccess } from './access-ui.js';
 import { createPlayer } from './player.js';
 import { describeVideo, parseVideoId, searchVideos, thumbnail, watchUrl } from './youtube.js';
 import shareQR from './share-qr.webp';
@@ -23,6 +24,7 @@ let saving = false;
 let player;
 let draggedRow;
 let dropRow;
+let stopQueue;
 
 function status(id, message = '') {
   const target = el(id);
@@ -318,7 +320,6 @@ if (drive) {
   };
 } else {
   document.body.classList.add('guest');
-  el('requestPanel').hidden = false;
   el('query').oninput = refreshForm;
   el('searchForm').onsubmit = async event => {
     event.preventDefault();
@@ -359,7 +360,18 @@ function connectionError() {
   el('connection').textContent = 'การเชื่อมต่อขัดข้อง';
   status(drive ? 'playerNotice' : 'searchNotice', 'ไม่สามารถเชื่อมต่อรายการเล่นได้ กรุณาโหลดหน้านี้ใหม่');
 }
+function setQueueAvailable(allowed) {
+  if (allowed) {
+    stopQueue = bus.subscribe(render, connectionError);
+  } else {
+    stopQueue?.();
+    stopQueue = null;
+    enabled = false;
+    render({ current: null, queue: [], ready: false });
+  }
+}
 try {
-  bus = await connect(second ? 'second' : 'main');
-  bus.subscribe(render, connectionError);
+  const { music, access } = await connect(second ? 'second' : 'main');
+  bus = music;
+  bindPlaylistAccess(access, drive, setQueueAvailable, connectionError);
 } catch { connectionError(); }

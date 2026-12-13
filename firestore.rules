@@ -11,8 +11,44 @@ service cloud.firestore {
         return playlistId in ['main', 'second'];
       }
 
-      allow get: if supportedPlaylist();
-      allow create, update: if supportedPlaylist()
+      function lockPath() {
+        return /databases/$(database)/documents/busMusic/$(playlistId)/access/config;
+      }
+
+      function hasPass(epoch) {
+        return request.auth != null
+          && get(/databases/$(database)/documents/busMusic/$(playlistId)/passes/$(request.auth.uid)).data.epoch == epoch;
+      }
+
+      function mayUseQueue() {
+        return supportedPlaylist()
+          && (!exists(lockPath()) || !get(lockPath()).data.locked || hasPass(get(lockPath()).data.epoch));
+      }
+
+      match /access/config {
+        allow get: if supportedPlaylist();
+        allow update: if supportedPlaylist() && hasPass(resource.data.epoch)
+          && request.resource.data.keys().hasOnly(['locked', 'epoch'])
+          && request.resource.data.locked is bool
+          && request.resource.data.locked != resource.data.locked
+          && request.resource.data.epoch == resource.data.epoch + 1;
+      }
+
+      match /passes/{uid} {
+        function ownPass() {
+          return supportedPlaylist() && request.auth != null && request.auth.uid == uid;
+        }
+
+        allow get: if ownPass();
+        allow create, update: if ownPass()
+          && request.resource.data.keys().hasOnly(['pin', 'epoch'])
+          && request.resource.data.pin is string
+          && request.resource.data.pin == get(/databases/$(database)/documents/busMusic/$(playlistId)/access/secret).data.pin
+          && request.resource.data.epoch == getAfter(lockPath()).data.epoch;
+      }
+
+      allow get: if mayUseQueue();
+      allow create, update: if mayUseQueue()
         && request.resource.data.keys().hasOnly(['current', 'priority'])
         && (!('priority' in request.resource.data)
           || (request.resource.data.priority is list && request.resource.data.priority.size() <= 100))
@@ -22,8 +58,8 @@ service cloud.firestore {
             && validSong(request.resource.data.current)));
 
       match /queue/{item} {
-        allow get, list, delete: if supportedPlaylist();
-        allow create: if supportedPlaylist()
+        allow get, list, delete: if mayUseQueue();
+        allow create: if mayUseQueue()
           && request.resource.data.keys().hasOnly(['video', 'title', 'addedAt'])
           && validSong(request.resource.data)
           && request.resource.data.addedAt == request.time;
