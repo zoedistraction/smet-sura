@@ -11,6 +11,7 @@ let bus;
 let state = { current: null, queue: [], ready: false };
 let enabled = false;
 let advancing = false;
+let editingQueue = false;
 let showing;
 let queueRendered;
 let playing = false;
@@ -41,9 +42,13 @@ function song(item) {
 
 function setControls() {
   const hasVideo = Boolean(state.current);
+  const busy = advancing || editingQueue;
   el('play').textContent = playing ? 'พัก' : hasVideo ? 'เล่น' : 'เริ่มเล่น';
-  el('play').disabled = !hasVideo && (!state.ready || !state.queue.length || advancing);
-  el('skip').disabled = !state.ready || !hasVideo || advancing;
+  el('play').disabled = !hasVideo && (!state.ready || !state.queue.length || busy);
+  el('skip').disabled = !state.ready || !hasVideo || busy;
+  for (const button of el('queue').querySelectorAll('button')) {
+    button.disabled = !state.ready || busy || button.dataset.first === 'true';
+  }
   el('stageHint').textContent = state.queue.length ? 'เลือกเริ่มเล่นเพื่อเปิดวิดีโอ' : 'ยังไม่มีวิดีโอในรายการเล่น';
   el('playbackStatus').textContent = hasVideo && playing ? 'กำลังเล่น' : '';
 }
@@ -52,6 +57,45 @@ function refreshForm() {
   el('search').textContent = parseVideoId(el('query').value) ? 'เพิ่มในรายการ' : 'ค้นหา';
   el('search').disabled = !state.ready || searching || saving;
   for (const button of el('results').querySelectorAll('button')) button.disabled = saving || !state.ready;
+}
+
+function queueRow(item, index) {
+  const li = document.createElement('li');
+  const entry = document.createElement('div');
+  entry.className = 'queue-entry';
+  const num = document.createElement('small');
+  num.textContent = index + 1;
+  entry.append(num, song(item));
+  li.append(entry);
+
+  if (drive) {
+    const actions = document.createElement('div');
+    actions.className = 'queue-actions';
+    const button = (text, caption, handler) => {
+      const control = document.createElement('button');
+      control.type = 'button';
+      control.className = 'secondary';
+      control.textContent = text;
+      control.setAttribute('aria-label', caption + ' ' + item.title);
+      control.onclick = handler;
+      return control;
+    };
+    const play = button('เล่นทันที', 'เล่นทันที', () => {
+      enabled = true;
+      status('playerNotice');
+      void advance(state.current?.id ?? null, item.id);
+    });
+    const move = button('ย้ายขึ้นอันดับแรก', 'ย้ายขึ้นอันดับแรก', () => {
+      void editQueue(() => bus.moveToFront(item.id));
+    });
+    move.dataset.first = String(index === 0);
+    const remove = button('ลบ', 'ลบออกจากรายการ', () => {
+      void editQueue(() => bus.remove(item.id));
+    });
+    actions.append(play, move, remove);
+    li.append(actions);
+  }
+  return li;
 }
 
 function render(next) {
@@ -72,13 +116,7 @@ function render(next) {
   const mark = JSON.stringify(next.queue);
   if (mark !== queueRendered) {
     queueRendered = mark;
-    const entries = next.queue.map((item, index) => {
-      const li = document.createElement('li');
-      const num = document.createElement('small');
-      num.textContent = index + 1;
-      li.append(num, song(item));
-      return li;
-    });
+    const entries = next.queue.map(queueRow);
     el('queue').replaceChildren(...entries);
     el('empty').hidden = entries.length > 0;
     el('count').textContent = entries.length + ' รายการ';
@@ -88,12 +126,28 @@ function render(next) {
   if (drive && enabled && !key && next.queue.length) void advance(null);
 }
 
-async function advance(expected) {
+async function editQueue(operation) {
+  if (advancing || editingQueue || !state.ready) return;
+  editingQueue = true;
+  status('playerNotice');
+  setControls();
+  try {
+    if (!await operation()) status('playerNotice', 'รายการนี้ถูกนำออกจากรายการเล่นแล้ว');
+  } catch {
+    status('playerNotice', 'ไม่สามารถแก้ไขรายการเล่นได้ กรุณาลองใหม่');
+  } finally {
+    editingQueue = false;
+    setControls();
+  }
+}
+
+async function advance(expected, selectedId) {
   if (advancing || !state.ready) return;
   advancing = true;
   setControls();
   try {
-    await bus.advance(expected, state.queue[0]);
+    const changed = await bus.advance(expected, state.queue.map(item => item.id), selectedId);
+    if (selectedId && !changed) status('playerNotice', 'รายการเล่นมีการเปลี่ยนแปลง กรุณาเลือกวิดีโออีกครั้ง');
   } catch {
     status('playerNotice', 'ไม่สามารถเปลี่ยนวิดีโอได้ กรุณาลองใหม่เมื่อเชื่อมต่อแล้ว');
   } finally {

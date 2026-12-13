@@ -8,7 +8,9 @@ service cloud.firestore {
 
     match /busMusic/main {
       allow get: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['current'])
+      allow create, update: if request.resource.data.keys().hasOnly(['current', 'priority'])
+        && (!('priority' in request.resource.data)
+          || (request.resource.data.priority is list && request.resource.data.priority.size() <= 100))
         && (request.resource.data.current == null
           || (request.resource.data.current.keys().hasOnly(['id', 'video', 'title'])
             && request.resource.data.current.id is string

@@ -49,7 +49,10 @@ button:disabled { opacity: .47; cursor: default; }
 .join-link { overflow-wrap: anywhere; font-size: .95rem; }
 .queue ol, .results { padding: 0; list-style: none; }
 .queue ol { margin-top: 10px; max-height: 40vh; overflow: auto; }
-.queue li, .results li { padding: 9px 0; border-top: 1px solid var(--edge); display: flex; align-items: center; gap: 8px; }
+.queue li, .results li { padding: 9px 0; border-top: 1px solid var(--edge); }
+.queue-entry, .results li { display: flex; align-items: center; gap: 8px; }
+.queue-actions { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 0 27px; }
+.queue-actions button { min-height: 36px; padding: 4px 8px; border-radius: 7px; font-size: .875rem; }
 .results:not(:empty) { margin-top: 12px; }
 .results button { padding: 6px 10px; white-space: nowrap; }
 .queue li small { min-width: 19px; color: var(--muted); }

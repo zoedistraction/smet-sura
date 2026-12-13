@@ -27,6 +27,7 @@ function loadAPI() {
 export function createPlayer(surface, callbacks) {
   let wanted = null;
   let active = null;
+  let started = false;
   let instance;
   let api;
   let ready = false;
@@ -38,10 +39,12 @@ export function createPlayer(surface, callbacks) {
     if (!wanted) {
       if (active) instance.stopVideo();
       active = null;
+      started = false;
       return;
     }
     if (active === wanted.id) return;
     active = wanted.id;
+    started = false;
     if (auto) instance.loadVideoById(wanted.video);
     else instance.cueVideoById(wanted.video);
   }
@@ -81,8 +84,14 @@ export function createPlayer(surface, callbacks) {
           },
           onStateChange(event) {
             if (!wanted || active !== wanted.id) return;
-            if (event.data === api.PlayerState.ENDED) callbacks.ended(active);
-            if (event.data === api.PlayerState.PLAYING) callbacks.playing();
+            if (event.data === api.PlayerState.ENDED && started) {
+              started = false;
+              callbacks.ended(active);
+            }
+            if (event.data === api.PlayerState.PLAYING) {
+              started = true;
+              callbacks.playing();
+            }
             if (event.data === api.PlayerState.PAUSED) callbacks.paused();
           }
         }
