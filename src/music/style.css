@@ -72,8 +72,9 @@ button:disabled { opacity: .47; cursor: default; }
     to { transform: rotate(1turn); }
   }
 }
-.join-link { display: inline-block; max-width: 100%; color: var(--accent-ink); font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 750; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: .2em; }
+.join-link { display: inline-block; max-width: 100%; color: var(--accent-ink); font-size: clamp(1.2rem, 1.9vw, 1.6rem); font-weight: 750; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--accent-ink); text-underline-offset: .2em; }
 .join-link:hover { color: #a6d6ff; }
+.invite-copyright { display: block; margin-top: 6px; color: var(--muted); opacity: .5; font-size: .72rem; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @supports (background-clip: text) {
     .join-link {
@@ -81,11 +82,11 @@ button:disabled { opacity: .47; cursor: default; }
       background-size: 240% 100%;
       background-clip: text;
       color: transparent;
-      animation: join-link-shine 7s ease-in-out infinite;
+      animation: join-link-shine 3.2s ease-in-out infinite;
     }
     @keyframes join-link-shine {
-      0%, 72% { background-position: 100% 0; }
-      90%, 100% { background-position: 0 0; }
+      0%, 40% { background-position: 100% 0; }
+      68%, 100% { background-position: 0 0; }
     }
   }
 }
